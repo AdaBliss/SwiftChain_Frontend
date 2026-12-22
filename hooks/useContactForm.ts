@@ -25,7 +25,7 @@ export const contactFormSchema = z.object({
     .max(100, 'Subject must be under 100 characters'),
   category: z.enum(
     ['general', 'billing', 'technical', 'delivery', 'account'],
-    { error: 'Please select a category' },
+    { message: 'Please select a category' },
   ),
   message: z
     .string()

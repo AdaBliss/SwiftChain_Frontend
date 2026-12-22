@@ -1,3 +1,5 @@
+import { useWalletStore, WALLET_STORAGE_KEY } from '@/store/walletStore';
+
 /**
  * sessionService — manages session persistence and token lifecycle.
  *
@@ -14,6 +16,12 @@
  */
 
 export const sessionService = {
+  /** Clears the connected wallet from memory and from localStorage. */
+  clearWalletSession(): void {
+    useWalletStore.getState().clearWalletState();
+    localStorage.removeItem(WALLET_STORAGE_KEY);
+  },
+
   /**
    * @deprecated - Token is now managed by httpOnly cookie.
    * Use AuthContext to check isAuthenticated instead.

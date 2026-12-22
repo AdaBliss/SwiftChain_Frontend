@@ -12,11 +12,6 @@ import type {
   SetPrimaryWalletResponse,
   ConnectWalletResponse,
 } from '@/types/wallet.types';
-import type {
-  PendingMultiSigResponse,
-  SignMultiSigParams,
-  SignMultiSigResponse,
-} from '@/types/multiSig';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 const STELLAR_TESTNET_EXPLORER = 'https://testnet.steexp.com/tx/';

@@ -21,12 +21,11 @@ export const transactionDirectionSchema = z.enum(['SENT', 'RECEIVED']);
  * Kept in sync with the {@link EscrowStatus} union in `./status`.
  */
 export const escrowStatusSchema = z.enum([
-  'PENDING',
-  'FUNDED',
-  'RELEASED',
-  'REFUNDED',
+  'LOCKED',
+  'NOT_LOCKED',
   'DISPUTED',
-  'CANCELLED',
+  'RELEASED',
+  'Unknown',
 ] as const) satisfies z.ZodType<EscrowStatus>;
 
 /**
