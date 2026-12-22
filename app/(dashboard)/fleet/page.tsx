@@ -3,7 +3,6 @@
 import { useFleet } from '@/hooks/useFleet';
 import { useRequireRole } from '@/hooks/useRequireRole';
 import { FleetMap } from '@/components/fleet/FleetMap';
-import { DriverList } from '@/components/fleet/DriverList';
 import { FleetStats } from '@/components/fleet/FleetStats';
 import { FleetPartnerDirectory } from '@/components/fleet/FleetPartnerDirectory';
 import { VirtualizedDriverList } from '@/components/fleet/VirtualizedDriverList';
@@ -62,7 +61,6 @@ export default function FleetDashboardPage() {
           <FleetMap drivers={drivers} />
           <FleetPartnerDirectory partners={drivers} isLoading={isLoading} />
           <VirtualizedDriverList drivers={drivers} />
-          <DriverList drivers={drivers} />
         </>
       )}
     </main>
