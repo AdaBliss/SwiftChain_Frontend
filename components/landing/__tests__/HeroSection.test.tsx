@@ -8,6 +8,7 @@ jest.mock('@/services/landingService');
 jest.mock('next/image', () => ({
   __esModule: true,
   default: ({ src, alt, priority, ...props }: any) => (
+    // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt={alt} data-priority={priority ? 'true' : 'false'} {...props} />
   ),
 }));
@@ -138,9 +139,7 @@ describe('HeroSection', () => {
   it('renders the brand name SwiftChain', () => {
     render(<HeroSection />, { wrapper: createWrapper() });
 
-    const brandName = screen.getByText('Swift');
-    expect(brandName).toBeInTheDocument();
-    expect(brandName.nextSibling?.textContent).toBe('Chain');
+    expect(screen.getByText('Swift')).toHaveTextContent('SwiftChain');
   });
 });
 

@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { SessionProvider } from '@/context/SessionContext';
+import { authApiService } from '@/services/auth.service';
 import { useAuthStore, type UserRole } from '@/store/authStore';
 
 const mockReplace = jest.fn();
@@ -15,7 +16,16 @@ jest.mock('@/services/auth.service', () => ({
   authApiService: { getCurrentUser: jest.fn() },
 }));
 
-function signIn(role: UserRole) {
+const mockGetCurrentUser = authApiService.getCurrentUser as jest.Mock;
+
+/** `/auth/me` has no role that maps to Fleet Operator. */
+type ApiBackedRole = Exclude<UserRole, 'Fleet Operator'>;
+
+/** Signs in on the client and has the backend confirm the same session. */
+function signIn(role: ApiBackedRole) {
+  mockGetCurrentUser.mockResolvedValue({
+    data: { id: 'u', email: 'u@example.com', role: role.toLowerCase() },
+  });
   act(() => useAuthStore.getState().setUser({ id: 'u', email: 'u@example.com', role }));
 }
 
@@ -33,6 +43,7 @@ describe('ProtectedRoute', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     window.localStorage.clear();
+    mockGetCurrentUser.mockRejectedValue(new Error('Unauthorized'));
     mockPathname = '/';
     act(() => useAuthStore.getState().clearUser());
   });
@@ -98,8 +109,8 @@ describe('ProtectedRoute', () => {
 
   it('honours the allowedRoles prop', async () => {
     mockPathname = '/support';
-    signIn('Fleet Operator');
-    renderRoute({ allowedRoles: ['Admin', 'Fleet Operator'] });
+    signIn('Driver');
+    renderRoute({ allowedRoles: ['Admin', 'Driver'] });
 
     expect(await screen.findByText('secret')).toBeInTheDocument();
   });

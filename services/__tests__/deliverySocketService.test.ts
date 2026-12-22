@@ -1,57 +1,57 @@
+import { io } from 'socket.io-client';
 import {
   deliverySocketService,
-  DeliveryStatus,
   DeliverySocketCallbacks,
 } from '@/services/deliverySocketService';
 
-// Mock WebSocket
-class MockWebSocket {
-  readyState: number = WebSocket.CONNECTING;
-  onopen: (() => void) | null = null;
-  onmessage: ((event: MessageEvent) => void) | null = null;
-  onerror: ((event: Event) => void) | null = null;
-  onclose: (() => void) | null = null;
-  url: string;
-  close = jest.fn();
+jest.mock('socket.io-client', () => ({ io: jest.fn() }));
 
-  constructor(url: string) {
-    this.url = url;
-  }
+const mockIo = io as unknown as jest.Mock;
+
+/** Stands in for a socket.io client socket and lets tests emit server events. */
+class MockSocket {
+  connected = false;
+  private handlers = new Map<string, (payload?: unknown) => void>();
+
+  on = jest.fn((event: string, handler: (payload?: unknown) => void) => {
+    this.handlers.set(event, handler);
+  });
+  off = jest.fn((event: string) => {
+    this.handlers.delete(event);
+  });
+  disconnect = jest.fn();
 
   simulateOpen() {
-    this.readyState = WebSocket.OPEN;
-    this.onopen?.();
+    this.connected = true;
+    this.handlers.get('connect')?.();
   }
 
-  simulateMessage(data: string) {
-    if (this.onmessage) {
-      this.onmessage(new MessageEvent('message', { data }));
-    }
+  simulateMessage(payload: unknown) {
+    this.handlers.get('delivery:status')?.(payload);
   }
 
-  simulateError(error: Event = new Event('error')) {
-    this.onerror?.(error);
+  simulateError(error: Error) {
+    this.handlers.get('connect_error')?.(error);
   }
 
   simulateClose() {
-    this.readyState = WebSocket.CLOSED;
-    this.onclose?.();
+    this.connected = false;
+    this.handlers.get('disconnect')?.('transport close');
   }
 }
 
-let mockWebSocket: MockWebSocket;
-const originalWebSocket = global.WebSocket;
+/** The socket opened by the most recent connection attempt. */
+let mockSocket: MockSocket;
 
 beforeEach(() => {
   deliverySocketService.disconnect();
   jest.clearAllMocks();
   jest.useFakeTimers();
 
-  mockWebSocket = new MockWebSocket('ws://localhost:8080/logistics?deliveryId=del-123');
-  (global as any).WebSocket = jest.fn(() => mockWebSocket);
-  (global.WebSocket as any).OPEN = 1;
-  (global.WebSocket as any).CLOSED = 3;
-  (global.WebSocket as any).CONNECTING = 0;
+  mockIo.mockImplementation(() => {
+    mockSocket = new MockSocket();
+    return mockSocket;
+  });
 
   jest.spyOn(console, 'log').mockImplementation();
   jest.spyOn(console, 'error').mockImplementation();
@@ -61,14 +61,13 @@ afterEach(() => {
   deliverySocketService.disconnect();
   jest.useRealTimers();
   jest.restoreAllMocks();
-  (global.WebSocket as any) = originalWebSocket;
 });
 
 describe('DeliverySocketService', () => {
   const DELIVERY_ID = 'del-123';
 
   describe('connection lifecycle', () => {
-    it('opens a WebSocket connection for the delivery ID', () => {
+    it('opens a socket connection for the delivery ID', () => {
       const callbacks: DeliverySocketCallbacks = {
         onStatusUpdate: jest.fn(),
         onConnected: jest.fn(),
@@ -76,12 +75,13 @@ describe('DeliverySocketService', () => {
 
       deliverySocketService.connect(DELIVERY_ID, callbacks);
 
-      expect(global.WebSocket).toHaveBeenCalledWith(
-        expect.stringContaining(`deliveryId=${DELIVERY_ID}`),
+      expect(mockIo).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ query: { deliveryId: DELIVERY_ID } }),
       );
       expect(deliverySocketService.isConnected).toBe(false);
 
-      mockWebSocket.simulateOpen();
+      mockSocket.simulateOpen();
 
       expect(callbacks.onConnected).toHaveBeenCalledTimes(1);
       expect(deliverySocketService.isConnected).toBe(true);
@@ -93,9 +93,9 @@ describe('DeliverySocketService', () => {
       };
 
       deliverySocketService.connect(DELIVERY_ID, callbacks);
-      mockWebSocket.simulateOpen();
+      mockSocket.simulateOpen();
 
-      mockWebSocket.simulateMessage(JSON.stringify({ status: 'IN_TRANSIT' }));
+      mockSocket.simulateMessage(JSON.stringify({ status: 'IN_TRANSIT' }));
 
       expect(callbacks.onStatusUpdate).toHaveBeenCalledWith('IN_TRANSIT');
     });
@@ -106,22 +106,22 @@ describe('DeliverySocketService', () => {
       };
 
       deliverySocketService.connect(DELIVERY_ID, callbacks);
-      mockWebSocket.simulateOpen();
+      mockSocket.simulateOpen();
 
-      mockWebSocket.simulateMessage('invalid-json{{{');
+      mockSocket.simulateMessage('invalid-json{{{');
 
       expect(callbacks.onStatusUpdate).not.toHaveBeenCalled();
     });
 
-    it('calls onError callback when WebSocket emits error', () => {
+    it('calls onError callback when the socket fails to connect', () => {
       const callbacks: DeliverySocketCallbacks = {
         onStatusUpdate: jest.fn(),
         onError: jest.fn(),
       };
 
       deliverySocketService.connect(DELIVERY_ID, callbacks);
-      const errorEvent = new Event('error');
-      mockWebSocket.simulateError(errorEvent);
+      const errorEvent = new Error('connection refused');
+      mockSocket.simulateError(errorEvent);
 
       expect(callbacks.onError).toHaveBeenCalledWith(errorEvent);
     });
@@ -140,20 +140,20 @@ describe('DeliverySocketService', () => {
         backoffMultiplier: 2,
         jitter: false,
       });
-      mockWebSocket.simulateOpen();
+      mockSocket.simulateOpen();
 
       // Unexpected disconnect
-      mockWebSocket.simulateClose();
+      mockSocket.simulateClose();
 
       expect(callbacks.onReconnecting).toHaveBeenCalledWith(1, 1000);
       expect(deliverySocketService.isReconnecting).toBe(true);
       expect(deliverySocketService.reconnectAttempts).toBe(1);
 
       // Fast forward by 1000ms to trigger reconnect
-      (global.WebSocket as any).mockClear();
+      mockIo.mockClear();
       jest.advanceTimersByTime(1000);
 
-      expect(global.WebSocket).toHaveBeenCalledTimes(1);
+      expect(mockIo).toHaveBeenCalledTimes(1);
     });
 
     it('multiplies backoff delay for subsequent reconnection attempts', () => {
@@ -167,20 +167,20 @@ describe('DeliverySocketService', () => {
         backoffMultiplier: 2,
         jitter: false,
       });
-      mockWebSocket.simulateOpen();
+      mockSocket.simulateOpen();
 
       // Disconnect 1 -> delay 1000ms
-      mockWebSocket.simulateClose();
+      mockSocket.simulateClose();
       expect(callbacks.onReconnecting).toHaveBeenLastCalledWith(1, 1000);
       jest.advanceTimersByTime(1000);
 
       // Disconnect 2 -> delay 2000ms
-      mockWebSocket.simulateClose();
+      mockSocket.simulateClose();
       expect(callbacks.onReconnecting).toHaveBeenLastCalledWith(2, 2000);
       jest.advanceTimersByTime(2000);
 
       // Disconnect 3 -> delay 4000ms
-      mockWebSocket.simulateClose();
+      mockSocket.simulateClose();
       expect(callbacks.onReconnecting).toHaveBeenLastCalledWith(3, 4000);
     });
 
@@ -196,18 +196,18 @@ describe('DeliverySocketService', () => {
         initialDelayMs: 100,
         jitter: false,
       });
-      mockWebSocket.simulateOpen();
+      mockSocket.simulateOpen();
 
       // Attempt 1
-      mockWebSocket.simulateClose();
+      mockSocket.simulateClose();
       jest.advanceTimersByTime(100);
 
       // Attempt 2
-      mockWebSocket.simulateClose();
+      mockSocket.simulateClose();
       jest.advanceTimersByTime(200);
 
       // Attempt 3 (exceeds maxRetries=2)
-      mockWebSocket.simulateClose();
+      mockSocket.simulateClose();
 
       expect(callbacks.onMaxRetriesReached).toHaveBeenCalledTimes(1);
       expect(callbacks.onDisconnected).toHaveBeenCalled();
@@ -225,19 +225,19 @@ describe('DeliverySocketService', () => {
         initialDelayMs: 1000,
         jitter: false,
       });
-      mockWebSocket.simulateOpen();
+      mockSocket.simulateOpen();
 
       // Disconnect once
-      mockWebSocket.simulateClose();
+      mockSocket.simulateClose();
       expect(deliverySocketService.reconnectAttempts).toBe(1);
       jest.advanceTimersByTime(1000);
 
       // Reconnection succeeds
-      mockWebSocket.simulateOpen();
+      mockSocket.simulateOpen();
       expect(deliverySocketService.reconnectAttempts).toBe(0);
 
       // Next disconnect starts from attempt 1 again
-      mockWebSocket.simulateClose();
+      mockSocket.simulateClose();
       expect(callbacks.onReconnecting).toHaveBeenLastCalledWith(1, 1000);
     });
 
@@ -249,14 +249,14 @@ describe('DeliverySocketService', () => {
       };
 
       deliverySocketService.connect(DELIVERY_ID, callbacks);
-      mockWebSocket.simulateOpen();
+      mockSocket.simulateOpen();
 
       // Clean intentional disconnect
       deliverySocketService.disconnect();
 
       expect(callbacks.onReconnecting).not.toHaveBeenCalled();
       expect(deliverySocketService.isReconnecting).toBe(false);
-      expect(mockWebSocket.close).toHaveBeenCalled();
+      expect(mockSocket.disconnect).toHaveBeenCalled();
     });
 
     it('supports manual error recovery via reconnect()', () => {
@@ -266,19 +266,19 @@ describe('DeliverySocketService', () => {
       };
 
       deliverySocketService.connect(DELIVERY_ID, callbacks, { maxRetries: 1 });
-      mockWebSocket.simulateOpen();
+      mockSocket.simulateOpen();
 
       // Exceed max retries
-      mockWebSocket.simulateClose();
+      mockSocket.simulateClose();
       jest.advanceTimersByTime(1000);
-      mockWebSocket.simulateClose();
+      mockSocket.simulateClose();
 
-      (global.WebSocket as any).mockClear();
+      mockIo.mockClear();
 
       // Manual error recovery
       deliverySocketService.reconnect();
-      expect(global.WebSocket).toHaveBeenCalledTimes(1);
-      mockWebSocket.simulateOpen();
+      expect(mockIo).toHaveBeenCalledTimes(1);
+      mockSocket.simulateOpen();
       expect(deliverySocketService.isConnected).toBe(true);
     });
   });

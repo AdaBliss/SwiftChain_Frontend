@@ -67,7 +67,7 @@ describe('Login flow: login screen to dashboard', () => {
     );
   });
 
-  it('logs in with valid credentials, stores the token and redirects to the dashboard', async () => {
+  it('logs in with valid credentials and redirects to the dashboard without storing the token', async () => {
     const user = userEvent.setup();
     mockPost.mockResolvedValue({
       data: {
@@ -94,7 +94,8 @@ describe('Login flow: login screen to dashboard', () => {
       expect.stringContaining('/api/auth/login'),
       { email: 'ada@example.com', password: 'Secret123!' }
     );
-    expect(localStorage.getItem('authToken')).toBe('jwt-token-123');
+    // The backend keeps the session in an httpOnly cookie.
+    expect(localStorage.getItem('authToken')).toBeNull();
   });
 
   it('disables the submit button and shows progress while the request is in flight', async () => {
@@ -210,7 +211,7 @@ describe('Login flow: login screen to dashboard', () => {
     await user.click(screen.getByRole('button', { name: /^sign in$/i }));
 
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/dashboard'));
-    expect(localStorage.getItem('authToken')).toBe('retry-token');
+    expect(localStorage.getItem('authToken')).toBeNull();
     expect(mockPost).toHaveBeenCalledTimes(2);
   });
 

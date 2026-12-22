@@ -17,14 +17,14 @@ const makeDrivers = (count: number): Driver[] =>
   }));
 
 describe('VirtualizedDriverList', () => {
-  // jsdom has no layout, so give the scroll container a height to fill.
+  // jsdom has no layout, so give the scroll container and its rows a height.
   beforeEach(() => {
     jest
       .spyOn(Element.prototype, 'clientHeight', 'get')
       .mockReturnValue(480);
     jest
-      .spyOn(Element.prototype, 'clientWidth', 'get')
-      .mockReturnValue(800);
+      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+      .mockReturnValue(64);
   });
 
   afterEach(() => jest.restoreAllMocks());

@@ -7,6 +7,20 @@ global.ResizeObserver = class ResizeObserver {
   disconnect() {}
 };
 
+// IntersectionObserver is not available in jsdom
+global.IntersectionObserver = class IntersectionObserver {
+  readonly root = null;
+  readonly rootMargin = '';
+  readonly scrollMargin = '';
+  readonly thresholds = [];
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+};
+
 // scrollIntoView is not available in jsdom — required by cmdk
 if (typeof Element !== 'undefined') {
   Element.prototype.scrollIntoView = jest.fn();
