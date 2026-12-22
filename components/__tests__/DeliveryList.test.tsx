@@ -149,6 +149,24 @@ describe('DeliveryList', () => {
     expect(screen.getByText('No deliveries found')).toBeInTheDocument();
   });
 
+  it.each([
+    ['null', null],
+    ['undefined', undefined],
+    ['an empty response body', ''],
+  ])('should display the empty state when data is %s', (_label, data) => {
+    mockUseDeliveries.mockReturnValue({
+      data,
+      isLoading: false,
+      error: null,
+      refetch: jest.fn(),
+    } as any);
+
+    render(<DeliveryList />, { wrapper: createWrapper() });
+
+    expect(screen.getByText('No deliveries found')).toBeInTheDocument();
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+  });
+
   it('should display list of deliveries', () => {
     mockUseDeliveries.mockReturnValue({
       data: mockDeliveries,
