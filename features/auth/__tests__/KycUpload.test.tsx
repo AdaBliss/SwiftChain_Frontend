@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import KycUpload from '@/features/auth/components/KycUpload';
 
 // Mock the useKycUpload hook

@@ -67,12 +67,6 @@ export function useWalletBalance(options: UseWalletBalanceOptions = {}): UseWall
     wasAuthenticatedRef.current = isAuthenticated;
   }, [isAuthenticated, resetBalance]);
 
-  // Check if balance is sufficient based on current balance and required amount
-  const checkSufficiency = useCallback((currentBalance: WalletBalance | null, amount: number): boolean => {
-    if (!currentBalance) return true; // Assume sufficient if not loaded
-    return currentBalance.available >= amount;
-  }, []);
-
   const fetchBalance = useCallback(async (forceRefresh = false): Promise<void> => {
     const request = ++generation.current;
     setIsLoading(true);

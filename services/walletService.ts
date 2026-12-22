@@ -1,6 +1,5 @@
 import axios from 'axios';
 import api from '@/lib/api';
-import type { TransactionResponse } from '@/types/transaction';
 import type {
   PendingMultiSigResponse,
   SignMultiSigParams,
@@ -12,6 +11,7 @@ import type {
   SetPrimaryWalletResponse,
   ConnectWalletResponse,
 } from '@/types/wallet.types';
+import { logger } from '@/lib/logger';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 const STELLAR_TESTNET_EXPLORER = 'https://testnet.steexp.com/tx/';
@@ -147,7 +147,7 @@ class WalletService {
       await this.fetchBalance();
     } catch (error) {
       // Silently fail - we'll try again later
-      console.debug('Balance prefetch failed:', error);
+      logger.debug('Balance prefetch failed:', error);
     }
   }
 
@@ -201,7 +201,7 @@ class WalletService {
       const data = await response.json();
       return { success: response.ok, message: data.message, publicKey };
     } catch (error) {
-      console.error('Error connecting wallet:', error);
+      logger.error('Error connecting wallet:', error);
       return { success: false, message: 'Failed to connect wallet', publicKey };
     }
   }
@@ -219,7 +219,7 @@ class WalletService {
         },
       });
     } catch (error) {
-      console.debug('Disconnect API call failed (session cleared client-side):', error);
+      logger.debug('Disconnect API call failed (session cleared client-side):', error);
     }
   }
 

@@ -195,7 +195,7 @@ export function useWalletManagement(): UseWalletManagementResult {
         setIsConnecting(false);
       }
     },
-    [connectMutation, setWallet]
+    [connectMutation, queryClient, setWallet]
   );
 
   const setPrimaryWallet = useCallback(

@@ -1,4 +1,4 @@
-import { renderHook, act, waitFor } from '@testing-library/react';
+import { renderHook, act } from '@testing-library/react';
 import { useDisputeForm } from '@/hooks/useDisputeForm';
 import * as escrowServiceModule from '@/services/escrowService';
 
@@ -145,7 +145,6 @@ describe('useDisputeForm Hook', () => {
     });
 
     const { result } = renderHook(() => useDisputeForm());
-    const resetSpy = jest.spyOn(result.current, 'reset');
 
     const formData = {
       transactionId: 'tx_123456789',

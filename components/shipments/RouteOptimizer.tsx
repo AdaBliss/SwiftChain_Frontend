@@ -20,7 +20,7 @@ import {
   DndContext,
   DragEndEvent,
 } from '@dnd-kit/core';
-import { useSortable, SortableContext, arrayMove } from '@dnd-kit/sortable';
+import { useSortable, SortableContext } from '@dnd-kit/sortable';
 import { useRouteOptimization } from '@/hooks/useRouteOptimization';
 import type { OptimizerWaypoint, OptimizedRouteExport } from '@/types/routeOptimizer';
 

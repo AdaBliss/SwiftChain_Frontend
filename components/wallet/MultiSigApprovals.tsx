@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useMultiSigApprovals, type MultiSigOperation } from '@/hooks/useMultiSigApprovals';
 import { useWalletStore } from '@/store/walletStore';
-import { toast } from 'sonner';
-import { CheckCircle, AlertCircle, Clock, Loader, RotateCw, ShieldAlert } from 'lucide-react';
+import { CheckCircle, AlertCircle, Clock, Loader, ShieldAlert } from 'lucide-react';
 
 interface SignerRowProps {
   publicKey: string;
@@ -55,10 +54,9 @@ const SignatureProgressBar: React.FC<SignatureProgressBarProps> = ({ current, re
 
 interface OperationStatusBadgeProps {
   status: string;
-  expiresAt?: string;
 }
 
-const OperationStatusBadge: React.FC<OperationStatusBadgeProps> = ({ status, expiresAt }) => {
+const OperationStatusBadge: React.FC<OperationStatusBadgeProps> = ({ status }) => {
   const statusConfig = {
     pending: { color: 'bg-yellow-100 text-yellow-800', icon: Clock },
     signed: { color: 'bg-green-100 text-green-800', icon: CheckCircle },
@@ -150,7 +148,7 @@ const OperationCard: React.FC<OperationCardProps> = ({
           )}
           <p className="text-sm text-gray-500 font-mono mt-1">{operationId}</p>
         </div>
-        <OperationStatusBadge status={status} expiresAt={expiresAt} />
+        <OperationStatusBadge status={status} />
       </div>
 
       <div className="mb-4">
@@ -202,11 +200,7 @@ const OperationCard: React.FC<OperationCardProps> = ({
   );
 };
 
-interface EmptyStateProps {
-  message: string;
-}
-
-const EmptyState: React.FC<EmptyStateProps> = ({ message }) => (
+const EmptyState: React.FC = () => (
   <div className="text-center py-12">
     <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
     <h3 className="text-lg font-semibold text-gray-900 mb-2">No Pending Approvals</h3>
@@ -250,21 +244,8 @@ const MultiSigApprovals: React.FC<MultiSigApprovalsProps> = ({ onSignSuccess, on
   const { operations, isLoading, error, isSigning, fetchPendingOperations, signOperation, refreshOperations } =
     useMultiSigApprovals({ onHighValueOperation });
 
-  const [userPublicKey, setUserPublicKey] = useState<string | null>(null);
-
   useEffect(() => {
-    // Load user's public key from Freighter if connected
-    const loadPublicKey = async () => {
-      try {
-        // This would come from the Freighter wallet integration
-        // For now, we'll rely on operations data to determine if user can sign
-      } catch (err) {
-        console.log('Could not load public key');
-      }
-    };
-
     if (walletAddress) {
-      loadPublicKey();
       fetchPendingOperations(walletAddress);
     }
   }, [walletAddress, fetchPendingOperations]);
@@ -296,7 +277,7 @@ const MultiSigApprovals: React.FC<MultiSigApprovalsProps> = ({ onSignSuccess, on
   }
 
   if (operations.length === 0) {
-    return <EmptyState message="No pending approvals" />;
+    return <EmptyState />;
   }
 
   return (

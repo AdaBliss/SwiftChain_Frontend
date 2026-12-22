@@ -27,12 +27,6 @@ const API_TO_STORE_ROLE: Record<string, UserRole> = {
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
-function readToken(): string | null {
-  // Token is NOT stored in localStorage anymore (XSS vulnerability).
-  // Session is verified via /auth/me endpoint on mount.
-  return null;
-}
-
 function discardToken(): void {
   // Token is managed by backend httpOnly cookie.
   // Backend clears it via Set-Cookie with Max-Age=0 on logout.

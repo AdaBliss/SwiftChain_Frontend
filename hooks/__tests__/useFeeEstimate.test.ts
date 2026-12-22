@@ -24,20 +24,6 @@ const createWrapper = () => {
   };
 };
 
-const createWrapperWithRetry = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: 1,
-        gcTime: 0,
-      },
-    },
-  });
-  return function WrapperWithRetry({ children }: { children: React.ReactNode }) {
-    return React.createElement(QueryClientProvider, { client: queryClient }, children);
-  };
-};
-
 const MOCK_FEE: FeeEstimate = {
   estimatedXLMCost: 0.5,
   baseFee: 0.0001,

@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   AlertCircle,
   File,
-  Image,
 } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
@@ -100,12 +99,6 @@ export function FileUpload({
     if (onUploadComplete && fileIds.length > 0) {
       onUploadComplete(fileIds);
     }
-  };
-
-  const getFileTypeLabel = (mimeType: string) => {
-    if (mimeType === 'application/pdf') return 'PDF';
-    if (mimeType.includes('image')) return 'Image';
-    return 'File';
   };
 
   const pendingFiles = files.filter((f) => f.uploadStatus === 'pending');
@@ -210,6 +203,7 @@ export function FileUpload({
             >
               {/* File Preview */}
               {file.file.type.includes('image') ? (
+                // eslint-disable-next-line @next/next/no-img-element -- local blob preview
                 <img
                   src={file.previewUrl}
                   alt={file.file.name}

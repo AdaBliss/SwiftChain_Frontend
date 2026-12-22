@@ -6,6 +6,7 @@
 
 import axios from '@/lib/httpClient';
 import { toApiError } from '@/lib/errorUtils';
+import { logger } from '@/lib/logger';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 
@@ -167,7 +168,7 @@ class ModalService {
       return data;
     } catch (caught) {
       const error = toApiError(caught);
-      console.error('Failed to fetch modal templates:', error.message);
+      logger.error('Failed to fetch modal templates:', error.message);
       return {
         success: false,
         message: 'Failed to fetch modal templates',
@@ -188,7 +189,7 @@ class ModalService {
       return data;
     } catch (caught) {
       const error = toApiError(caught);
-      console.error('Failed to fetch modal template:', error.message);
+      logger.error('Failed to fetch modal template:', error.message);
       return {
         success: false,
         message: 'Failed to fetch modal template',
@@ -208,7 +209,7 @@ class ModalService {
       return data;
     } catch (caught) {
       const error = toApiError(caught);
-      console.error('Failed to fetch modal config:', error.message);
+      logger.error('Failed to fetch modal config:', error.message);
       return {
         success: false,
         message: 'Failed to fetch configuration',
@@ -239,7 +240,7 @@ class ModalService {
       return response.data;
     } catch (caught) {
       const error = toApiError(caught);
-      console.error('Failed to submit modal action:', error.message);
+      logger.error('Failed to submit modal action:', error.message);
       return {
         success: false,
         message: 'Failed to submit action',

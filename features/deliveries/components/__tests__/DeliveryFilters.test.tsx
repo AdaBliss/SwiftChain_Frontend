@@ -48,7 +48,7 @@ describe('DeliveryFilters', () => {
 
   it('calls onSearchChange on blur with input value', async () => {
     const user = userEvent.setup();
-    const { container } = render(
+    render(
       <DeliveryFilters
         search=""
         status={undefined}
@@ -198,7 +198,7 @@ describe('DeliveryFilters', () => {
   });
 
   it('renders all status options in dropdown', () => {
-    const { container } = render(
+    render(
       <DeliveryFilters
         search=""
         status={undefined}

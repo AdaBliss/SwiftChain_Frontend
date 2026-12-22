@@ -5,13 +5,7 @@ import { useProtocolFlow } from '@/hooks/useProtocolFlow'
 import { ProtocolStep, MapLocation } from '@/types/protocolFlow'
 
 // Step 1: Timeline Component
-function TimelineStep({ step, index, isLast }: { step: ProtocolStep; index: number; isLast: boolean }) {
-  const statusColors = {
-    completed: 'bg-green-500',
-    active: 'bg-blue-500',
-    pending: 'bg-gray-300',
-  }
-
+function TimelineStep({ step, isLast }: { step: ProtocolStep; isLast: boolean }) {
   const statusTextColors = {
     completed: 'text-green-600',
     active: 'text-blue-600',
@@ -46,7 +40,7 @@ function TimelineStep({ step, index, isLast }: { step: ProtocolStep; index: numb
 
 // Step 2: Map Component
 function MapWidget({ locations }: { locations: MapLocation[] }) {
-  const [selectedLocation, setSelectedLocation] = useState<string | null>(null)
+  const [, setSelectedLocation] = useState<string | null>(null)
 
   return (
     <div className="mt-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
@@ -142,7 +136,6 @@ export function MobileFlowMap() {
             <TimelineStep
               key={step.id}
               step={step}
-              index={index}
               isLast={index === data.steps.length - 1}
             />
           ))}

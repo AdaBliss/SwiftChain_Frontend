@@ -1,13 +1,11 @@
 export type DriverStatus = 'active' | 'idle' | 'offline' | 'on_delivery';
 
-/* eslint-disable no-unused-vars -- enum members are the public runtime values */
 export enum VehicleType {
   CAR = 'CAR',
   BIKE = 'BIKE',
   VAN = 'VAN',
   TRUCK = 'TRUCK',
 }
-/* eslint-enable no-unused-vars */
 
 export type RegistrationDocumentType =
   | 'registration'

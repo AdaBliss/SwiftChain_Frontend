@@ -127,11 +127,11 @@ describe('useAuditTrail', () => {
   describe('event normalization', () => {
     it('should normalize events with icons and colors', async () => {
       (auditService.getAuditTrail as jest.Mock).mockResolvedValue(mockResponse);
-      (auditService.getEventIcon as jest.Mock).mockImplementation((eventType) => ({
+      (auditService.getEventIcon as jest.Mock).mockImplementation(() => ({
         icon: '✓',
         color: 'bg-blue-500',
       }));
-      (auditService.formatTimestamp as jest.Mock).mockImplementation((ts) => 'Sep 28, 2026 10:00:00 AM');
+      (auditService.formatTimestamp as jest.Mock).mockImplementation(() => 'Sep 28, 2026 10:00:00 AM');
 
       const { result } = renderHook(() => useAuditTrail('delivery-1'), { wrapper });
 

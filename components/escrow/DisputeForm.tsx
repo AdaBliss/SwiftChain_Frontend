@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, type ReactElement, type ChangeEvent } from 'react';
+import { useState, useRef, type ReactElement } from 'react';
 import { CircleAlert, Upload, X, CircleCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { ModalFocusTrap } from '@/components/shared/ModalFocusTrap';
@@ -277,7 +277,7 @@ export default function DisputeForm({
     setValue('evidenceFiles', newFiles);
   };
 
-  const onSubmit = handleSubmit(async (formData: DisputeFormData) => {
+  const onSubmit = handleSubmit(async () => {
     if (currentStep === 'dispute_reason') {
       setCurrentStep('evidence');
     } else if (currentStep === 'evidence') {

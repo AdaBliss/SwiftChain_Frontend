@@ -25,7 +25,6 @@ export function useRegistration(): UseRegistrationReturn {
     role,
     email,
     password,
-    confirmPassword,
     fullName,
     phone,
     businessName,
@@ -35,7 +34,6 @@ export function useRegistration(): UseRegistrationReturn {
     vehicleType,
     vehicleRegistration,
     vehicleModel,
-    currentStep,
     setRole,
     setPersonalDetails,
     setDriverDetails,
@@ -188,7 +186,7 @@ export function useRegistration(): UseRegistrationReturn {
 
       return true;
     },
-    [role, validateEmail, validatePassword, setPersonalDetails, nextStep]
+    [role, validateEmail, validatePassword, setPersonalDetails, nextStep, handleFinalSubmit]
   );
 
   const handleDriverDetailsSubmit = useCallback(

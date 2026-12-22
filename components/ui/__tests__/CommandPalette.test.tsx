@@ -31,7 +31,7 @@ jest.mock('cmdk', () => {
     </div>
   );
   const Item = ({ children, onSelect }: any) => (
-    <div role="option" onClick={onSelect}>
+    <div role="option" aria-selected={false} onClick={onSelect}>
       {children}
     </div>
   );

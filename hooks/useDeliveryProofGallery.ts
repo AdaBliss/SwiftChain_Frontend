@@ -51,7 +51,8 @@ export function useDeliveryProofGallery(
   }, [deliveryId]);
 
   useEffect(() => {
-    fetchDocuments();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- marks the request that starts here
+    void fetchDocuments();
   }, [fetchDocuments]);
 
   return {

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { BulkUploadZone } from '@/components/shipment/BulkUploadZone';
+import { logger } from '@/lib/logger';
 
 /**
  * Development page for testing BulkUploadZone component.
@@ -23,7 +24,7 @@ export default function BulkUploadDevPage() {
 
   const handleUploadComplete = (uploadId: string) => {
     setUploadedCount((prev) => prev + 1);
-    console.log('Upload completed:', uploadId);
+    logger.debug('Upload completed:', uploadId);
   };
 
   return (

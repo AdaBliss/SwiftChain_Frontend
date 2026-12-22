@@ -125,7 +125,6 @@ describe('useProofUpload Hook', () => {
 
   test('should handle camera capture', async () => {
     const mockCanvas = document.createElement('canvas');
-    const mockCanvasContext = mockCanvas.getContext('2d');
 
     // Mock canvas.toBlob
     mockCanvas.toBlob = jest.fn((callback) => {
@@ -224,17 +223,6 @@ describe('useProofUpload Hook', () => {
       // In real scenario, this would be done via handleFileCapture
     });
 
-    // Add mock proof
-    const mockProof = {
-      filename: 'test.jpg',
-      fileSize: 100,
-      originalSize: 100,
-      isCompressed: false,
-      status: 'completed' as const,
-      compressionProgress: 100,
-      uploadedAt: new Date().toISOString(),
-    };
-
     // This would require direct state manipulation in a real test
     // For now, we just verify the function exists and is callable
     expect(typeof result.current.removeProof).toBe('function');
@@ -242,7 +230,6 @@ describe('useProofUpload Hook', () => {
 
   test('should track upload progress', async () => {
     const mockFile = new File(['test'], 'test.jpg', { type: 'image/jpeg' });
-    const progressCallback = jest.fn();
 
     const mockResponse = {
       success: true,

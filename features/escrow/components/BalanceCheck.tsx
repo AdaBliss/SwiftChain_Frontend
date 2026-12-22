@@ -2,7 +2,6 @@
 
 import clsx from 'clsx';
 import React from 'react';
-import { useWalletStore } from '@/store/walletStore';
 import { useWalletBalance } from '@/hooks/useWalletBalance';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -34,10 +33,6 @@ export function BalanceCheck({
   submitLabel = 'Confirm & Lock Escrow',
   isFormInvalid = false,
 }: BalanceCheckProps) {
-  // We can still keep this if you need to check if the user is connected, 
-  // but it's no longer being passed into useWalletBalance.
-  const address = useWalletStore((state) => state.address);
-  
   // FIX: Call useWalletBalance without arguments. 
   // It likely gets the address internally from your wallet context.
   const { balance, isLoading, error, refetch } = useWalletBalance();

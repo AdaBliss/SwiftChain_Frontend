@@ -1,4 +1,4 @@
-import { renderHook, act, waitFor } from '@testing-library/react';
+import { renderHook, act } from '@testing-library/react';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { uploadService } from '@/services/uploadService';
 

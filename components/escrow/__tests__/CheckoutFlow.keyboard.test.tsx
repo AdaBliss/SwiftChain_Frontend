@@ -163,8 +163,6 @@ describe('Escrow Checkout Flow - Keyboard Navigation', () => {
       // Note: Full EscrowLock testing requires stellar-sdk setup.
       // This test demonstrates keyboard navigation patterns that
       // should be applied to the actual EscrowLock component.
-      const user = userEvent.setup();
-
       // When stellar-sdk is available, test like:
       // 1. Tab to lock button
       // 2. Press Enter to open modal

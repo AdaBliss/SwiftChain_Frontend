@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useUser } from '@/hooks/useUser';
 import { 
   User, 
@@ -53,10 +53,10 @@ export default function ProfileSettingsPage() {
     handleSubmit: handleSubmitPassword,
     formState: { errors: passwordErrors, isSubmitting: isChangingPassword },
     reset: resetPassword,
-    watch: watchPassword
+    control: passwordControl,
   } = useForm<PasswordFormValues>();
 
-  const newPassword = watchPassword('newPassword');
+  const newPassword = useWatch({ control: passwordControl, name: 'newPassword' });
 
   const onProfileSubmit = async (data: ProfileFormValues) => {
     await updateProfile(data);
@@ -145,7 +145,8 @@ export default function ProfileSettingsPage() {
                   <div className="relative group">
                     <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-100 border-4 border-white shadow-md relative">
                       {profile?.profileImage ? (
-                        <img 
+                        // eslint-disable-next-line @next/next/no-img-element -- user-supplied URL, not a configured image host
+                      <img 
                           src={profile.profileImage} 
                           alt={profile.name} 
                           className="w-full h-full object-cover"

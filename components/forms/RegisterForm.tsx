@@ -35,8 +35,6 @@ export default function RegisterForm() {
     vehicleType,
     vehicleRegistration,
     vehicleModel,
-    setPersonalDetails,
-    setDriverDetails,
     previousStep,
   } = useRegistrationStore();
 

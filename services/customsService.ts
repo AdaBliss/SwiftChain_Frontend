@@ -41,12 +41,6 @@ export class APIError extends Error {
   }
 }
 
-interface ApiErrorPayload {
-  message?: unknown;
-  error?: unknown;
-  code?: unknown;
-}
-
 function isAxiosLikeError(error: unknown): boolean {
   if (typeof axios.isAxiosError === 'function' && axios.isAxiosError(error)) {
     return true;

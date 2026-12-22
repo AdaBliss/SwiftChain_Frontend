@@ -81,11 +81,9 @@ describe('useOptimisticEscrow', () => {
   });
 
   it('optimistically updates status to Locked immediately, then confirms with backend', async () => {
-    let resolveLock: (() => void) | null = null;
     mockLockEscrow.mockImplementation(
       () =>
         new Promise((resolve) => {
-          resolveLock = resolve;
           resolve({ ...baseState, status: 'Locked' });
         })
     );
@@ -116,11 +114,9 @@ describe('useOptimisticEscrow', () => {
   });
 
   it('rolls back UI state when lockEscrow backend rejects', async () => {
-    let resolveLock: (() => void) | null = null;
     mockLockEscrow.mockImplementation(
       () =>
-        new Promise((resolve, reject) => {
-          resolveLock = resolve;
+        new Promise((_resolve, reject) => {
           reject(new Error('Backend rejected lock'));
         })
     );
@@ -146,11 +142,9 @@ describe('useOptimisticEscrow', () => {
   });
 
   it('optimistically updates status to Released, then confirms', async () => {
-    let resolveRelease: (() => void) | null = null;
     mockReleaseEscrow.mockImplementation(
       () =>
         new Promise((resolve) => {
-          resolveRelease = resolve;
           resolve({ ...baseState, status: 'Released' });
         })
     );

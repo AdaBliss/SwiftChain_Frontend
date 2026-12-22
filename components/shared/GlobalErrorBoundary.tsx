@@ -4,6 +4,7 @@ import { navigateTo, reloadPage } from '@/lib/navigation';
 import React, { Component, ReactNode } from 'react';
 import { ErrorFallbackUI } from './ErrorFallbackUI';
 import { errorLoggerService } from '@/services/errorLoggerService';
+import { logger } from '@/lib/logger';
 
 export interface ErrorBoundaryProps {
   children: ReactNode;
@@ -60,8 +61,8 @@ export class GlobalErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoun
 
     // Log to console in development
     if (process.env.NODE_ENV === 'development') {
-      console.error('Error caught by ErrorBoundary:', error);
-      console.error('Component Stack:', errorInfo.componentStack);
+      logger.error('Error caught by ErrorBoundary:', error);
+      logger.error('Component Stack:', errorInfo.componentStack);
     }
   }
 
@@ -90,7 +91,7 @@ export class GlobalErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoun
     } catch (logError) {
       // Silently fail if logging fails
       if (process.env.NODE_ENV === 'development') {
-        console.error('Failed to log error to backend:', logError);
+        logger.error('Failed to log error to backend:', logError);
       }
     }
   };

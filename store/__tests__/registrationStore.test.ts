@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import { renderHook, act } from '@testing-library/react';
+import { act } from '@testing-library/react';
 import { useRegistrationStore } from '@/store/registrationStore';
 
 describe('useRegistrationStore', () => {

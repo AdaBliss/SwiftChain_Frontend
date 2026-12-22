@@ -123,7 +123,7 @@ describe('chartService', () => {
 
   describe('clearCache', () => {
     it('should clear cache for specific chart type', () => {
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+      const consoleLogSpy = jest.spyOn(console, 'debug').mockImplementation();
 
       chartService.clearCache('price');
 
@@ -133,7 +133,7 @@ describe('chartService', () => {
     });
 
     it('should clear cache for all charts', () => {
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+      const consoleLogSpy = jest.spyOn(console, 'debug').mockImplementation();
 
       chartService.clearCache();
 
@@ -145,7 +145,7 @@ describe('chartService', () => {
 
   describe('fetchChartData', () => {
     it('should call api.get with correct endpoint', async () => {
-      const mockApi = jest.mock('@/lib/api', () => ({
+      jest.mock('@/lib/api', () => ({
         default: {
           get: jest.fn().mockResolvedValue({ data: { test: 'data' } }),
         },

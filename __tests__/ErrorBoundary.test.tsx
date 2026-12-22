@@ -40,28 +40,6 @@ function ConditionalError({ shouldError }: { shouldError: boolean }) {
   return <div>No error</div>;
 }
 
-// Component that uses useErrorHandler
-function ComponentWithErrorHandler() {
-  const { handleError } = useErrorHandler();
-  const [error, setError] = React.useState<string | null>(null);
-
-  const handleClick = async () => {
-    try {
-      throw new Error('Test error');
-    } catch (err) {
-      setError('Error was handled');
-      await handleError(err);
-    }
-  };
-
-  return (
-    <div>
-      <button onClick={handleClick}>Trigger Error</button>
-      {error && <div>{error}</div>}
-    </div>
-  );
-}
-
 jest.mock('@/lib/navigation', () => ({
   navigateTo: jest.fn(),
   reloadPage: jest.fn(),

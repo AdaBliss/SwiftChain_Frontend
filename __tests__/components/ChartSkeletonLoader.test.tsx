@@ -62,7 +62,7 @@ describe('ChartSkeletonLoader', () => {
   });
 
   it('should have proper spacing classes', () => {
-    const { container } = render(<ChartSkeletonLoader />);
+    render(<ChartSkeletonLoader />);
     const status = screen.getByRole('status');
     expect(status).toHaveClass('space-y-4');
   });

@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react';
 import { errorLoggerService } from '@/services/errorLoggerService';
+import { logger } from '@/lib/logger';
 
 export interface ErrorHandlerOptions {
   silent?: boolean; // Don't log to console if true
@@ -19,8 +20,8 @@ export function useErrorHandler() {
       const { silent = false, notify = false, throwError = false, additionalData } = options;
 
       if (!silent) {
-        console.error('React Error:', error);
-        console.error('Component Stack:', errorInfo?.componentStack);
+        logger.error('React Error:', error);
+        logger.error('Component Stack:', errorInfo?.componentStack);
       }
 
       // Log error to backend
@@ -28,7 +29,7 @@ export function useErrorHandler() {
 
       if (notify) {
         // Toast notification could be added here
-        console.warn('Error occurred - user should be notified');
+        logger.warn('Error occurred - user should be notified');
       }
 
       if (throwError) {
@@ -46,14 +47,14 @@ export function useErrorHandler() {
       const { silent = false, notify = false, throwError = false, additionalData } = options;
 
       if (!silent) {
-        console.error('JS Error:', error);
+        logger.error('JS Error:', error);
       }
 
       // Log error to backend
       await errorLoggerService.logJSError(error, additionalData);
 
       if (notify) {
-        console.warn('Error occurred - user should be notified');
+        logger.warn('Error occurred - user should be notified');
       }
 
       if (throwError && error instanceof Error) {
@@ -71,14 +72,14 @@ export function useErrorHandler() {
       const { silent = false, notify = false, throwError = false, additionalData } = options;
 
       if (!silent) {
-        console.error('Network Error:', error);
+        logger.error('Network Error:', error);
       }
 
       // Log error to backend
       await errorLoggerService.logNetworkError(error, endpoint, additionalData);
 
       if (notify) {
-        console.warn('Network error occurred - user should be notified');
+        logger.warn('Network error occurred - user should be notified');
       }
 
       if (throwError && error instanceof Error) {
@@ -96,14 +97,14 @@ export function useErrorHandler() {
       const { silent = false, notify = false, throwError = false, additionalData } = options;
 
       if (!silent) {
-        console.error('Error:', error);
+        logger.error('Error:', error);
       }
 
       // Log error to backend
       await errorLoggerService.logJSError(error, additionalData);
 
       if (notify) {
-        console.warn('Error occurred - user should be notified');
+        logger.warn('Error occurred - user should be notified');
       }
 
       if (throwError && error instanceof Error) {

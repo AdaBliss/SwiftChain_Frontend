@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import LoginForm from '@/components/forms/LoginForm';
 
 // Mock the useLogin hook
@@ -22,7 +22,7 @@ jest.mock('next/navigation', () => ({
 
 // Mock next/link
 jest.mock('next/link', () => {
-  return ({ children, href }: any) => children;
+  return ({ children }: any) => children;
 });
 
 describe('LoginForm Component', () => {
@@ -94,7 +94,7 @@ describe('LoginForm Component', () => {
       }),
     }));
 
-    const { rerender } = render(<LoginForm />);
+    render(<LoginForm />);
 
     // Re-render with errors
     jest.resetModules();

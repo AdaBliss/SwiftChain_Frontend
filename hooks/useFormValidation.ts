@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import type { ZodType, ZodTypeDef } from 'zod';
 import { genericProfileFormSchema } from '@/lib/validation/schemas';
 import { validateField, validateWithSchema } from '@/lib/validation/validate';
+import { logger } from '@/lib/logger';
 
 /** Values a form field can hold. */
 type FormValue = string | number | boolean | null | undefined;
@@ -79,7 +80,7 @@ export function useFormValidation({
       try {
         await onSubmit(values);
       } catch (error) {
-        console.error('Form submission error:', error);
+        logger.error('Form submission error:', error);
       } finally {
         setIsSubmitting(false);
       }

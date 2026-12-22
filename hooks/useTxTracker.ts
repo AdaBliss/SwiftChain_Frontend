@@ -69,7 +69,7 @@ export function useTxTracker(transactionHash: string | null) {
     }
   }, []);
 
-  const { data, isLoading, error, isFetching, isPending } = useQuery<TransactionResponse, Error>({
+  const { data, error, isFetching, isPending } = useQuery<TransactionResponse, Error>({
     queryKey: ['transaction', transactionHash],
     queryFn: async () => {
       if (!transactionHash) {
@@ -108,6 +108,7 @@ export function useTxTracker(transactionHash: string | null) {
     latchedResponseRef.current = null;
     terminalLatchedRef.current = false;
     clearPendingTimer();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset together with the latched refs
     setDisplayResponse(null);
     return () => clearPendingTimer();
   }, [transactionHash, clearPendingTimer]);
@@ -138,6 +139,7 @@ export function useTxTracker(transactionHash: string | null) {
     if (isTerminalStatus(data.status)) {
       terminalLatchedRef.current = true;
       clearPendingTimer();
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- terminal states must show at once
       setDisplayResponse(data);
       return;
     }

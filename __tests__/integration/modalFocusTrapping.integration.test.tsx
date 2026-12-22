@@ -101,7 +101,7 @@ describe('Focus Trapping Integration Tests', () => {
   });
 
   it('should never allow focus to escape to background elements', async () => {
-    const { container } = render(
+    render(
       <div>
         <button id="background-btn-1">Background Button 1</button>
         <TestModalComponent />
@@ -289,7 +289,6 @@ describe('Focus Trapping Integration Tests', () => {
     await userEvent.click(openButton);
 
     const btn1 = container.querySelector('#btn1') as HTMLButtonElement;
-    const btn2 = container.querySelector('#btn2') as HTMLButtonElement;
     const btn3 = container.querySelector('#btn3') as HTMLButtonElement;
 
     // First enabled button should be focused
