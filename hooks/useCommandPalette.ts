@@ -20,6 +20,7 @@ export function useCommandPalette() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const [hasLoadedDeliveries, setHasLoadedDeliveries] = useState(false);
 
   const staticItems = useMemo<CommandItem[]>(
@@ -85,6 +86,8 @@ export function useCommandPalette() {
       const isCmdK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
       if (isCmdK) {
         event.preventDefault();
+        // Kept from the first press, so pressing again while open is harmless.
+        previousFocusRef.current ??= document.activeElement as HTMLElement | null;
         setOpen(true);
       }
 
@@ -96,6 +99,17 @@ export function useCommandPalette() {
     window.addEventListener('keydown', handleShortcut);
     return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
+
+  // The dialog only returns focus to its own trigger element, and the palette
+  // has none because it opens from a shortcut.
+  useEffect(() => {
+    if (open) {
+      return;
+    }
+
+    previousFocusRef.current?.focus();
+    previousFocusRef.current = null;
+  }, [open]);
 
   useEffect(() => {
     if (!open) {
