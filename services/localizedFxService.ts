@@ -21,6 +21,9 @@ export interface LocalizedRate {
   updatedAt: string;
 }
 
+/** Used when no language is selected or the runtime does not support it. */
+export const DEFAULT_LOCALE = 'en-US';
+
 const CACHE_TTL_MS = 60_000; // 60 seconds — balance between freshness and API load
 
 interface CacheEntry {
@@ -48,9 +51,25 @@ const FORMATTERS: Record<SupportedFiatCode, Intl.NumberFormat> = {
 /**
  * Formats an amount as a localized currency string.
  * e.g. formatLocalizedAmount(1234.5, 'NGN') -> "₦1,234.50"
+ *
+ * Pass `locale` to format for the user's language. `en-US` is used when the
+ * runtime has no data for it.
  */
-export function formatLocalizedAmount(amount: number, fiatCode: SupportedFiatCode): string {
-  return FORMATTERS[fiatCode].format(amount);
+export function formatLocalizedAmount(
+  amount: number,
+  fiatCode: SupportedFiatCode,
+  locale?: string,
+): string {
+  if (!locale) return FORMATTERS[fiatCode].format(amount);
+
+  return new Intl.NumberFormat([locale, DEFAULT_LOCALE], {
+    style: 'currency',
+    currency: fiatCode,
+    // Keeps "₦" and "$"; several locales print "NGN" or "US$" by default.
+    currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
 }
 
 export const localizedFxService = {

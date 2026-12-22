@@ -27,7 +27,8 @@ import {
 } from 'lucide-react';
 import { useFiatXlmSlippage } from '@/hooks/useFiatXlmSlippage';
 import { useLocalizedFiatPreview } from '@/hooks/useLocalizedFiatPreview';
-import { formatNgn } from '@/services/fxService';
+import { useLanguage } from '@/hooks/useLanguage';
+import { DEFAULT_LOCALE, formatLocalizedAmount } from '@/services/localizedFxService';
 import { SlippageWarning } from '@/components/escrow/SlippageWarning';
 
 export interface FiatXlmPreviewProps {
@@ -59,7 +60,10 @@ export function FiatXlmPreview({
   cancelLabel = 'Cancel',
 }: FiatXlmPreviewProps) {
   const slippage = useFiatXlmSlippage();
-  const localizedFiat = useLocalizedFiatPreview(xlmAmount);
+  const { locale: selectedLocale } = useLanguage();
+  const locale = selectedLocale || DEFAULT_LOCALE;
+  const formatNgn = (amount: number) => formatLocalizedAmount(amount, 'NGN', locale);
+  const localizedFiat = useLocalizedFiatPreview(xlmAmount, locale);
 
   // Initialize quote tracking when component mounts or rate changes
   useEffect(() => {
@@ -149,12 +153,7 @@ export function FiatXlmPreview({
             </div>
             <div className="text-xs text-gray-400 dark:text-gray-500">
               @{' '}
-              {new Intl.NumberFormat('en-NG', {
-                style: 'currency',
-                currency: 'NGN',
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              }).format(quotedNgnAmount / xlmAmount)}
+              {formatNgn(quotedNgnAmount / xlmAmount)}
               {' '}per XLM
             </div>
           </div>
@@ -172,12 +171,7 @@ export function FiatXlmPreview({
               </div>
               <div className="text-xs text-gray-400 dark:text-gray-500">
                 @{' '}
-                {new Intl.NumberFormat('en-NG', {
-                  style: 'currency',
-                  currency: 'NGN',
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                }).format(currentRate!)}
+                {formatNgn(currentRate!)}
                 {' '}per XLM
               </div>
             </div>

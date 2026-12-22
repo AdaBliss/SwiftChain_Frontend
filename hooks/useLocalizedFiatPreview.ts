@@ -43,8 +43,13 @@ export interface UseLocalizedFiatPreviewResult {
 /**
  * @param xlmAmount - The XLM amount to convert. Non-positive values resolve
  *                    to unavailable equivalents rather than fetching.
+ * @param locale - Locale to format the equivalents for. Defaults to each
+ *                 currency's home locale.
  */
-export function useLocalizedFiatPreview(xlmAmount: number): UseLocalizedFiatPreviewResult {
+export function useLocalizedFiatPreview(
+  xlmAmount: number,
+  locale?: string,
+): UseLocalizedFiatPreviewResult {
   const isValidAmount = Number.isFinite(xlmAmount) && xlmAmount > 0;
 
   const ngnQuery = useQuery({
@@ -75,7 +80,7 @@ export function useLocalizedFiatPreview(xlmAmount: number): UseLocalizedFiatPrev
 
     return {
       fiatCode,
-      formatted: amount !== null ? formatLocalizedAmount(amount, fiatCode) : '',
+      formatted: amount !== null ? formatLocalizedAmount(amount, fiatCode, locale) : '',
       isLoading: query.isLoading,
       isError: query.isError,
     };
