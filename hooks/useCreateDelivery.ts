@@ -2,12 +2,13 @@
 
 import { useForm } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { invalidateDeliveryData } from '@/lib/cacheInvalidation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { deliveriesService, type CreateDeliveryPayload } from '@/services/deliveries.service';
 import { useToast } from '@/hooks/useToast';
 import { track } from '@/lib/analytics';
+import { invalidateDeliveryData } from '@/lib/cacheInvalidation';
+import { logger } from '@/lib/logger';
 
 export const createDeliverySchema = z.object({
   pickupAddress: z
@@ -66,7 +67,7 @@ export function useCreateDelivery(): UseCreateDeliveryReturn {
       deliveriesService.createDelivery(payload),
     onSuccess: (_data, variables) => {
       track('delivery_request_created', { packageSize: variables.packageSize });
-      queryClient.invalidateQueries({ queryKey: ['deliveries'] });
+      void invalidateDeliveryData(queryClient);
       success('Delivery request sent', 'Your logistics request was created successfully.');
       form.reset();
     },
@@ -75,7 +76,7 @@ export function useCreateDelivery(): UseCreateDeliveryReturn {
         'Unable to create delivery request',
         err instanceof Error ? err.message : 'Please try again later',
       );
-      console.error('Create delivery error:', err);
+      logger.error('Create delivery error:', err);
     },
   });
 

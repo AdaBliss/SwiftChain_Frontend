@@ -8,10 +8,8 @@
  * 4. 401 responses trigger auth-required event
  */
 
-import axios from 'axios';
 import httpClient, { AUTH_REQUIRED_EVENT } from '@/lib/httpClient';
 
-jest.mock('axios');
 jest.mock('@/lib/analytics', () => ({
   normalizeApiPath: jest.fn((path) => path),
   track: jest.fn(),
@@ -44,13 +42,6 @@ describe('httpClient Security: httpOnly Cookie Migration', () => {
   describe('Request Interceptor: NO localStorage token retrieval', () => {
     it('should NOT read token from localStorage in request interceptor', async () => {
       const spy = jest.spyOn(Storage.prototype, 'getItem');
-
-      // Create a mock request config
-      const config = {
-        headers: {},
-        method: 'GET',
-        url: '/api/test',
-      };
 
       // Simulate what the request interceptor does
       // (In production, the interceptor is registered automatically)
