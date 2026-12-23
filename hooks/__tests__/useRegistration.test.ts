@@ -168,3 +168,92 @@ describe('useRegistration Hook', () => {
     expect(result.current.errors.form).toBeDefined();
   });
 });
+
+describe('useRegistration referral code and submission flow', () => {
+  const details = {
+    email: 'test@example.com',
+    password: 'ValidPass123',
+    confirmPassword: 'ValidPass123',
+    fullName: 'John Doe',
+    phone: '1234567890',
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    useRegistrationStore.getState().reset();
+  });
+
+  test('submits entered form values and omits a blank referral code', async () => {
+    const register = jest.fn().mockResolvedValue({ success: true, message: 'ok' });
+    (registrationService.registrationService.register as jest.Mock) = register;
+    (registrationService.registrationService.getReferralError as jest.Mock) = jest
+      .fn()
+      .mockReturnValue(null);
+    const { result } = renderHook(() => useRegistration());
+    act(() => result.current.handleRoleSelect('customer'));
+
+    await act(async () => {
+      await result.current.handlePersonalDetailsSubmit({ ...details, referralCode: '   ' });
+    });
+
+    expect(register).toHaveBeenCalledTimes(1);
+    expect(register.mock.calls[0][0]).toMatchObject({ email: 'test@example.com' });
+    expect(register.mock.calls[0][0]).not.toHaveProperty('referralCode');
+  });
+
+  test('sends the referral code and returns to step 2 on a referral rejection', async () => {
+    const register = jest.fn().mockRejectedValue({
+      response: { status: 400, data: { message: 'Invalid referral code' } },
+    });
+    (registrationService.registrationService.register as jest.Mock) = register;
+    (registrationService.registrationService.getReferralError as jest.Mock) = jest
+      .fn()
+      .mockReturnValue('Invalid referral code');
+    const { result } = renderHook(() => useRegistration());
+    act(() => result.current.handleRoleSelect('driver'));
+
+    await act(async () => {
+      await result.current.handleDriverDetailsSubmit({
+        ...details,
+        referralCode: 'BAD',
+        licenseNumber: 'L1',
+        licenseExpiry: '2030-01-01',
+        vehicleType: 'van',
+        vehicleRegistration: 'ABC-123',
+        vehicleModel: 'Hiace',
+      });
+    });
+
+    expect(register.mock.calls[0][0]).toMatchObject({
+      role: 'driver',
+      referralCode: 'BAD',
+      licenseNumber: 'L1',
+    });
+    expect(result.current.errors.referralCode).toBe('Invalid referral code');
+    expect(useRegistrationStore.getState().currentStep).toBe(2);
+  });
+
+  test('ignores a second submit while one is in flight', async () => {
+    let resolve: (v: unknown) => void = () => undefined;
+    const register = jest.fn().mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
+    (registrationService.registrationService.register as jest.Mock) = register;
+    const { result } = renderHook(() => useRegistration());
+    act(() => result.current.handleRoleSelect('customer'));
+
+    let first: Promise<void>;
+    await act(async () => {
+      first = result.current.handleFinalSubmit(details);
+      await result.current.handleFinalSubmit(details);
+    });
+    expect(register).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolve({ success: true, message: 'ok' });
+      await first;
+    });
+  });
+});

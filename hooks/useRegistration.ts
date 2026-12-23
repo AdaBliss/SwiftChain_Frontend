@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, type Dispatch, type SetStateAction } from 'react';
+import { useState, useCallback, useRef, type Dispatch, type SetStateAction } from 'react';
 import { registrationService, RegistrationData } from '@/services/registrationService';
 import { useRegistrationStore, type RegistrationState } from '@/store/registrationStore';
 import { useRouter } from 'next/navigation';
@@ -10,7 +10,7 @@ interface UseRegistrationReturn {
   handleRoleSelect: (role: 'customer' | 'driver' | 'admin') => void;
   handlePersonalDetailsSubmit: (details: Partial<RegistrationState>) => Promise<boolean>;
   handleDriverDetailsSubmit: (details: Partial<RegistrationState>) => Promise<boolean>;
-  handleFinalSubmit: () => Promise<void>;
+  handleFinalSubmit: (overrides?: Partial<RegistrationState>) => Promise<void>;
   errors: Record<string, string>;
   setErrors: Dispatch<SetStateAction<Record<string, string>>>;
 }
@@ -29,6 +29,7 @@ export function useRegistration(): UseRegistrationReturn {
     phone,
     businessName,
     businessRegistration,
+    referralCode,
     licenseNumber,
     licenseExpiry,
     vehicleType,
@@ -38,8 +39,10 @@ export function useRegistration(): UseRegistrationReturn {
     setPersonalDetails,
     setDriverDetails,
     nextStep,
+    setStep,
     setIsSubmitting,
   } = useRegistrationStore();
+  const isSubmittingRef = useRef(false);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -62,69 +65,109 @@ export function useRegistration(): UseRegistrationReturn {
     return passwordRegex.test(password);
   }, []);
 
-  const handleFinalSubmit = useCallback(async () => {
-    if (!role) {
-      setErrors({ form: 'Please select a role' });
-      return;
-    }
+  const handleFinalSubmit = useCallback(
+    async (overrides: Partial<RegistrationState> = {}) => {
+      if (!role) {
+        setErrors({ form: 'Please select a role' });
+        return;
+      }
+      // Prevent duplicate submissions (double click / Enter while in flight).
+      if (isSubmittingRef.current) return;
+      isSubmittingRef.current = true;
 
-    setIsSubmitting(true);
-
-    try {
-      const registrationData: RegistrationData = {
-        role,
+      // Values just entered in the form take precedence over the store, which
+      // may not have re-rendered into this closure yet.
+      const values = {
         email,
         password,
         fullName,
         phone,
-        ...(role === 'driver'
-          ? {
-              licenseNumber,
-              licenseExpiry,
-              vehicleType,
-              vehicleRegistration,
-              vehicleModel,
-            }
-          : {
-              businessName,
-              businessRegistration,
-            }),
+        businessName,
+        businessRegistration,
+        referralCode,
+        licenseNumber,
+        licenseExpiry,
+        vehicleType,
+        vehicleRegistration,
+        vehicleModel,
+        ...overrides,
       };
+      const trimmedReferralCode = values.referralCode?.trim();
 
-      const response = await registrationService.register(registrationData);
+      setIsSubmitting(true);
 
-      if (response.success) {
-        // Redirect to login page after successful registration
-        router.push('/login?registered=true');
-      } else {
-        setErrors({ form: response.message || 'Registration failed' });
+      try {
+        const registrationData: RegistrationData = {
+          role,
+          email: values.email,
+          password: values.password,
+          fullName: values.fullName,
+          phone: values.phone,
+          ...(trimmedReferralCode ? { referralCode: trimmedReferralCode } : {}),
+          ...(role === 'driver'
+            ? {
+                licenseNumber: values.licenseNumber,
+                licenseExpiry: values.licenseExpiry,
+                vehicleType: values.vehicleType,
+                vehicleRegistration: values.vehicleRegistration,
+                vehicleModel: values.vehicleModel,
+              }
+            : {
+                businessName: values.businessName,
+                businessRegistration: values.businessRegistration,
+              }),
+        };
+
+        const response = await registrationService.register(registrationData);
+
+        if (response.success) {
+          // Redirect to login page after successful registration
+          router.push('/login?registered=true');
+        } else {
+          setErrors({ form: response.message || 'Registration failed' });
+        }
+      } catch (caught) {
+        const referralError = registrationService.getReferralError(caught);
+        if (referralError) {
+          // The referral field lives on step 2; return there so the error and
+          // the preserved code are visible.
+          setErrors({ referralCode: referralError });
+          setStep(2);
+        } else {
+          const error = toApiError(caught);
+          const isNetworkError = !error?.response;
+          setErrors({
+            form: isNetworkError
+              ? 'Unable to reach the server. Check your connection and try again.'
+              : error?.response?.data?.message ||
+                error?.message ||
+                'An error occurred during registration',
+          });
+        }
+      } finally {
+        isSubmittingRef.current = false;
+        setIsSubmitting(false);
       }
-    } catch (caught) {
-      const error = toApiError(caught);
-      const errorMessage =
-        error?.response?.data?.message ||
-        error?.message ||
-        'An error occurred during registration';
-      setErrors({ form: errorMessage });
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [
-    role,
-    email,
-    password,
-    fullName,
-    phone,
-    businessName,
-    businessRegistration,
-    licenseNumber,
-    licenseExpiry,
-    vehicleType,
-    vehicleRegistration,
-    vehicleModel,
-    setIsSubmitting,
-    router,
-  ]);
+    },
+    [
+      role,
+      email,
+      password,
+      fullName,
+      phone,
+      businessName,
+      businessRegistration,
+      referralCode,
+      licenseNumber,
+      licenseExpiry,
+      vehicleType,
+      vehicleRegistration,
+      vehicleModel,
+      setIsSubmitting,
+      setStep,
+      router,
+    ],
+  );
 
   const handlePersonalDetailsSubmit = useCallback(
     async (details: Partial<RegistrationState>): Promise<boolean> => {
@@ -181,7 +224,7 @@ export function useRegistration(): UseRegistrationReturn {
         nextStep();
       } else {
         // For non-drivers, submit directly
-        await handleFinalSubmit();
+        await handleFinalSubmit(details);
       }
 
       return true;
@@ -216,10 +259,10 @@ export function useRegistration(): UseRegistrationReturn {
 
       setDriverDetails(details);
       setErrors({});
-      nextStep();
+      await handleFinalSubmit(details);
       return true;
     },
-    [setDriverDetails, nextStep]
+    [setDriverDetails, handleFinalSubmit]
   );
 
   return {

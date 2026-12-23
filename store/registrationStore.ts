@@ -14,6 +14,7 @@ export interface RegistrationState {
   phone: string;
   businessName?: string;
   businessRegistration?: string;
+  referralCode?: string;
 
   // Step 3: Driver Details (shown dynamically when role is 'driver')
   licenseNumber?: string;
@@ -48,6 +49,15 @@ const initialState: RegistrationState = {
   confirmPassword: '',
   fullName: '',
   phone: '',
+  // Optional fields are listed explicitly so reset() clears them too.
+  businessName: undefined,
+  businessRegistration: undefined,
+  referralCode: undefined,
+  licenseNumber: undefined,
+  licenseExpiry: undefined,
+  vehicleType: undefined,
+  vehicleRegistration: undefined,
+  vehicleModel: undefined,
 };
 
 /**
