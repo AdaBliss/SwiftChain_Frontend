@@ -33,7 +33,7 @@
     "clsx": "^2.0.0",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
-    "framer-motion": "^12.38.0",
+    "framer-motion": "^15.0.3",
     "jsqr": "1.4.0",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^2.0.0",
