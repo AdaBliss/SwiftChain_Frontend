@@ -2,7 +2,8 @@
 
 import { useExportData } from '@/hooks/useExportData';
 import { Download, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 /**
  * ExportData — GDPR-compliant data export button for user settings.
@@ -20,16 +21,32 @@ export function ExportData() {
   const { isLoading, error, exportAndDownload, clearError } = useExportData();
   const [showSuccess, setShowSuccess] = useState(false);
 
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+    },
+    [],
+  );
+
+  // Surface failures as toasts as well as the inline alert.
+  useEffect(() => {
+    if (error) toast.error('Data export failed', { description: error });
+  }, [error]);
+
   const handleExport = async () => {
+    if (isLoading) return;
     setShowSuccess(false);
-    try {
-      await exportAndDownload();
-      setShowSuccess(true);
-      // Hide success message after 5 seconds
-      setTimeout(() => setShowSuccess(false), 5000);
-    } catch {
-      // Error is handled by the hook
-    }
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    const succeeded = await exportAndDownload();
+    if (!succeeded) return;
+    toast.success('Your data export is ready', {
+      description: 'The download has started.',
+    });
+    setShowSuccess(true);
+    // Hide success message after 5 seconds
+    hideTimer.current = setTimeout(() => setShowSuccess(false), 5000);
   };
 
   return (
@@ -79,6 +96,7 @@ export function ExportData() {
       <button
         onClick={() => void handleExport()}
         disabled={isLoading}
+        aria-busy={isLoading}
         className={`flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 font-semibold transition ${
           isLoading
             ? 'cursor-not-allowed bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-400'

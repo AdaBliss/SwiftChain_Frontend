@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { exportDataService } from '@/services/exportDataService';
 
 export interface UseExportDataResult {
@@ -8,8 +8,8 @@ export interface UseExportDataResult {
   isLoading: boolean;
   /** Error message if export failed */
   error: string | null;
-  /** Trigger the export and download */
-  exportAndDownload: () => Promise<void>;
+  /** Trigger the export and download. Resolves true when the file was downloaded. */
+  exportAndDownload: () => Promise<boolean>;
   /** Clear the error state */
   clearError: () => void;
 }
@@ -23,8 +23,13 @@ export interface UseExportDataResult {
 export function useExportData(): UseExportDataResult {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // State updates are asynchronous, so a ref is what actually blocks a second
+  // request fired before the loading flag has re-rendered.
+  const inFlight = useRef(false);
 
-  const exportAndDownload = useCallback(async () => {
+  const exportAndDownload = useCallback(async (): Promise<boolean> => {
+    if (inFlight.current) return false;
+    inFlight.current = true;
     setIsLoading(true);
     setError(null);
 
@@ -42,12 +47,15 @@ export function useExportData(): UseExportDataResult {
         const timestamp = new Date().toISOString().split('T')[0];
         const filename = `swiftchain-data-${timestamp}.json`;
         exportDataService.generateAndDownloadJSON(exportData, filename);
-      } else {
-        setError(response.message ?? 'Failed to export data');
+        return true;
       }
+      setError(response.message ?? 'Failed to export data');
+      return false;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred during export');
+      return false;
     } finally {
+      inFlight.current = false;
       setIsLoading(false);
     }
   }, []);
