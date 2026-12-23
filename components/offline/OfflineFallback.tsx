@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { t } from '@/lib/languageService';
 
 export function OfflineFallback() {
@@ -25,7 +26,7 @@ export function OfflineFallback() {
       <p style={{ lineHeight: 1.7, margin: 0, maxWidth: '34rem' }}>
         {t('offlineDescription')} {t('offlineNoActions')}
       </p>
-      <a
+      <Link
         href="/"
         style={{
           border: '1px solid #38bdf8',
@@ -37,7 +38,7 @@ export function OfflineFallback() {
         }}
       >
         {t('returnHome')}
-      </a>
+      </Link>
     </main>
   );
 }

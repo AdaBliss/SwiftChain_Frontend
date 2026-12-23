@@ -44,6 +44,8 @@ export const shipmentWizardSchema = senderSchema
   .merge(paymentSchema);
 
 export type ShipmentWizardValues = z.infer<typeof shipmentWizardSchema>;
+// z.coerce fields accept unknown input in zod 4, so the form input type differs from the parsed output.
+export type ShipmentWizardInput = z.input<typeof shipmentWizardSchema>;
 export type ShipmentWizardStep = 0 | 1 | 2;
 
 export const SHIPMENT_WIZARD_STEPS = [
@@ -68,7 +70,7 @@ export function useShipmentWizard() {
   const [step, setStep] = useState<ShipmentWizardStep>(0);
   const queryClient = useQueryClient();
 
-  const form = useForm<ShipmentWizardValues>({
+  const form = useForm<ShipmentWizardInput, unknown, ShipmentWizardValues>({
     resolver: zodResolver(shipmentWizardSchema),
     mode: 'onTouched',
     shouldUnregister: false,
