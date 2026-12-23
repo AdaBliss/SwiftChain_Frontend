@@ -17,7 +17,55 @@ function decodeApplicationServerKey(value: string): ArrayBuffer {
   return buffer;
 }
 
+export type PushPromptChoice = 'enabled' | 'declined';
+
+export const PUSH_PROMPT_STORAGE_KEY = 'swiftchain:push-prompt:v1';
+
 export const pushNotificationService = {
+  isSupported(): boolean {
+    return (
+      typeof window !== 'undefined' &&
+      'serviceWorker' in navigator &&
+      'PushManager' in window &&
+      'Notification' in window
+    );
+  },
+
+  getPermission(): NotificationPermission {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      return 'default';
+    }
+    return Notification.permission;
+  },
+
+  /**
+   * Reads the choice the user made on the in-app prompt. Only the choice is
+   * persisted, never subscription data. Storage failures (private mode,
+   * disabled storage) are treated as "no choice saved".
+   */
+  readPromptChoice(): PushPromptChoice | null {
+    try {
+      const value = window.localStorage.getItem(PUSH_PROMPT_STORAGE_KEY);
+      return value === 'enabled' || value === 'declined' ? value : null;
+    } catch {
+      return null;
+    }
+  },
+
+  writePromptChoice(choice: PushPromptChoice): void {
+    try {
+      window.localStorage.setItem(PUSH_PROMPT_STORAGE_KEY, choice);
+    } catch {
+      // Persistence is best-effort; the prompt may show again next visit.
+    }
+  },
+
+  async getExistingSubscription(
+    registration: ServiceWorkerRegistration,
+  ): Promise<PushSubscription | null> {
+    return registration.pushManager.getSubscription();
+  },
+
   async registerServiceWorker(): Promise<ServiceWorkerRegistration> {
     const registration = await serviceWorkerService.register();
     if (!registration) {
