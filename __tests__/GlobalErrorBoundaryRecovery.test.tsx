@@ -208,8 +208,10 @@ describe('GlobalErrorBoundary recovery (regression)', () => {
 });
 
 describe('app/error.tsx route-level recovery (regression)', () => {
+  let consoleError: jest.SpyInstance;
+
   beforeEach(() => {
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -238,7 +240,7 @@ describe('app/error.tsx route-level recovery (regression)', () => {
     rerender(<GlobalError error={first} reset={jest.fn()} />);
     rerender(<GlobalError error={new Error('second')} reset={jest.fn()} />);
 
-    const logged = (console.error as jest.Mock).mock.calls.filter(
+    const logged = consoleError.mock.calls.filter(
       (call) => call[0] === '[GlobalError]',
     );
     expect(logged).toHaveLength(2);

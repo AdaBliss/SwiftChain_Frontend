@@ -35,6 +35,7 @@ export function useAuditTimeline(deliveryId: string | null): UseAuditTimelineRes
     }
 
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- marks the request that starts here
     setIsLoading(true);
 
     auditService

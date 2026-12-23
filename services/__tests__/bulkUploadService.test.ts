@@ -1,4 +1,4 @@
-import { bulkUploadService, type FilePreview, type BulkUploadResponse } from '../bulkUploadService';
+import { bulkUploadService, type BulkUploadResponse } from '../bulkUploadService';
 import api from '@/lib/api';
 import Papa from 'papaparse';
 

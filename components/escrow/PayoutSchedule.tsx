@@ -6,7 +6,6 @@ import {
   format,
   formatISO,
   isAfter,
-  isSameMonth,
   isSameDay,
   isBefore,
   startOfMonth,
@@ -30,8 +29,7 @@ export function PayoutSchedule({
   escrowId,
   className,
 }: PayoutScheduleProps): React.ReactElement {
-  const { schedulePayout, isLoading, error, scheduledDate } =
-    usePayoutSchedule();
+  const { schedulePayout, isLoading, error } = usePayoutSchedule();
   const [viewDate, setViewDate] = useState<Date>(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [isSaved, setIsSaved] = useState(false);

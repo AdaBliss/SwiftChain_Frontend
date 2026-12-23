@@ -29,7 +29,10 @@ for (const [directory, convention] of ROOTS) {
 }
 
 if (violations.length > 0) {
-  console.error('Files that do not follow the repository naming conventions:');
-  violations.forEach((file) => console.error(`- ${file}`));
+  const lines = [
+    'Files that do not follow the repository naming conventions:',
+    ...violations.map((file) => `- ${file}`),
+  ];
+  process.stderr.write(`${lines.join('\n')}\n`);
   process.exitCode = 1;
 }

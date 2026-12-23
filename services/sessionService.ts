@@ -1,3 +1,6 @@
+import { useWalletStore, WALLET_STORAGE_KEY } from '@/store/walletStore';
+import { logger } from '@/lib/logger';
+
 /**
  * sessionService — manages session persistence and token lifecycle.
  *
@@ -14,6 +17,12 @@
  */
 
 export const sessionService = {
+  /** Clears the connected wallet from memory and from localStorage. */
+  clearWalletSession(): void {
+    useWalletStore.getState().clearWalletState();
+    localStorage.removeItem(WALLET_STORAGE_KEY);
+  },
+
   /**
    * @deprecated - Token is now managed by httpOnly cookie.
    * Use AuthContext to check isAuthenticated instead.
@@ -29,11 +38,11 @@ export const sessionService = {
    * @deprecated - Token is now set by backend via Set-Cookie header.
    * This method is kept for backward compatibility but does nothing.
    */
-  save(token: string, role?: string) {
+  save(_token: string, _role?: string) {
     // Backend now handles token persistence via httpOnly cookie.
     // Frontend no longer needs to store tokens.
     // User role should be fetched from /auth/me endpoint.
-    console.debug('[sessionService] Token persistence handled by backend httpOnly cookie.');
+    logger.debug('[sessionService] Token persistence handled by backend httpOnly cookie.');
   },
 
   /**
@@ -43,6 +52,6 @@ export const sessionService = {
   clear() {
     // Backend clears the httpOnly cookie on logout.
     // Frontend session state is cleared by AuthContext/SessionProvider.
-    console.debug('[sessionService] Session clearing handled by backend.');
+    logger.debug('[sessionService] Session clearing handled by backend.');
   },
 };

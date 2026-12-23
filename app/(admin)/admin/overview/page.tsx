@@ -7,7 +7,6 @@ import {
   Truck,
   ShieldCheck,
   Lock,
-  RefreshCw,
   AlertCircle,
 } from 'lucide-react';
 import { useAdminDashboard } from '@/hooks/useAdminDashboard';
@@ -58,7 +57,7 @@ import { AnalyticsCharts } from '@/components/dashboard/AnalyticsCharts';
  *       → chartService (Backend API)
  */
 export default function AdminOverviewPage() {
-  const { stats, isLoading, isError, refetch } = useAdminDashboard();
+  const { stats, isLoading, isError } = useAdminDashboard();
   const { formatCurrency, isLoading: isCurrencyLoading } = useCurrency();
 
   return (

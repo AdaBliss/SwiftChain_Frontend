@@ -10,7 +10,6 @@
 
 import {
   fiatXlmSlippageService,
-  SlippageResult,
 } from '@/services/fiatXlmSlippageService';
 
 describe('fiatXlmSlippageService', () => {

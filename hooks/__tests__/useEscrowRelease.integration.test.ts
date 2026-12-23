@@ -16,11 +16,8 @@ import { renderHook, act } from '@testing-library/react';
 import { useEscrowRelease } from '@/hooks/useEscrowRelease';
 import { escrowService } from '@/services/escrowService';
 import {
-  MockStellarServer,
   MockWallet,
   createMockStellarEnvironment,
-  createMockContractDataResponses,
-  createMockErrors,
 } from '@/__tests__/mocks/stellarMockProvider';
 import type { EscrowDetails } from '@/types/escrow';
 
@@ -36,14 +33,10 @@ jest.mock('sonner', () => ({
   },
 }));
 
-import { toast } from 'sonner';
-
 describe('useEscrowRelease — Integration Tests with Mocked Web3 Provider', () => {
   const mockEscrowService = escrowService as jest.Mocked<typeof escrowService>;
-  const mockToast = toast as jest.Mocked<typeof toast>;
 
   let mockWallet: MockWallet;
-  let mockServer: MockStellarServer;
 
   const mockEscrowId = 'contract-0x123';
   const mockDeliveryId = 'delivery-001';
@@ -72,7 +65,6 @@ describe('useEscrowRelease — Integration Tests with Mocked Web3 Provider', () 
     });
 
     mockWallet = environment.wallet;
-    mockServer = environment.server;
   });
 
   // ═════════════════════════════════════════════════════════════════════
@@ -140,10 +132,6 @@ describe('useEscrowRelease — Integration Tests with Mocked Web3 Provider', () 
     });
 
     const { result } = renderHook(() => useEscrowRelease());
-    const stateTransitions: Array<typeof result.current.step> = [];
-
-    // Track state transitions
-    const originalStep = result.current.step;
 
     // Fetch details first
     await act(async () => {

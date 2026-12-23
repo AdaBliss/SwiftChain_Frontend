@@ -17,10 +17,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEscrowPayout } from '@/hooks/useEscrowPayout';
 import { escrowService } from '@/services/escrowService';
 import {
-  MockStellarServer,
   MockWallet,
   createMockStellarEnvironment,
-  createMockContractDataResponses,
 } from '@/__tests__/mocks/stellarMockProvider';
 import type { EscrowDetails } from '@/types/escrow';
 
@@ -35,14 +33,10 @@ jest.mock('sonner', () => ({
   },
 }));
 
-import { toast } from 'sonner';
-
 describe('useEscrowPayout — Integration Tests with React Query and Mocked Web3 Provider', () => {
   const mockEscrowService = escrowService as jest.Mocked<typeof escrowService>;
-  const mockToast = toast as jest.Mocked<typeof toast>;
 
   let mockWallet: MockWallet;
-  let mockServer: MockStellarServer;
   let queryClient: QueryClient;
 
   const mockEscrowId = 'contract-0x123';
@@ -86,7 +80,6 @@ describe('useEscrowPayout — Integration Tests with React Query and Mocked Web3
     });
 
     mockWallet = environment.wallet;
-    mockServer = environment.server;
   });
 
   // ═════════════════════════════════════════════════════════════════════
@@ -293,9 +286,7 @@ describe('useEscrowPayout — Integration Tests with React Query and Mocked Web3
     });
 
     // Call release and check loading during mutation
-    let mutationStarted = false;
     mockEscrowService.releaseFunds.mockImplementation(async () => {
-      mutationStarted = true;
       return {
         success: true,
         transactionHash: 'txhash_release',
@@ -461,7 +452,7 @@ describe('useEscrowPayout — Integration Tests with React Query and Mocked Web3
   // ═════════════════════════════════════════════════════════════════════
 
   it('should not fetch when escrowId is empty', async () => {
-    const { result } = renderHook(() => useEscrowPayout(''), {
+    renderHook(() => useEscrowPayout(''), {
       wrapper: createWrapper(),
     });
 

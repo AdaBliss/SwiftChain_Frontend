@@ -88,6 +88,7 @@ export default function ImageCapture() {
 
       {previewUrl && (
         <div className="mb-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
           <img
             src={previewUrl}
             alt="preview"

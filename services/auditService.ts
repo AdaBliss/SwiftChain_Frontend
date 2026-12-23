@@ -5,7 +5,6 @@ import type {
   AuditTrailFilters,
   AuditTrailSort,
   AuditTrailResponse,
-  PaginationCursor,
 } from '@/types/audit';
 
 export type { AuditEvent, AuditEventStatus };

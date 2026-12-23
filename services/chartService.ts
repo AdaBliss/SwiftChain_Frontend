@@ -1,4 +1,5 @@
 import api from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 /**
  * Chart types supported by the analytics system.
@@ -58,7 +59,7 @@ export const chartService = {
           break;
       }
     } catch (error) {
-      console.warn(`Failed to preload chart library for ${chartType}:`, error);
+      logger.warn(`Failed to preload chart library for ${chartType}:`, error);
       // Non-fatal — charts will still load on demand
     }
   },
@@ -140,6 +141,6 @@ export const chartService = {
   clearCache(chartType?: ChartType): void {
     // In a real implementation, this would clear from a cache store
     // For now, it's a placeholder for future cache management
-    console.log(`Cleared cache for ${chartType || 'all charts'}`);
+    logger.debug(`Cleared cache for ${chartType || 'all charts'}`);
   },
 };

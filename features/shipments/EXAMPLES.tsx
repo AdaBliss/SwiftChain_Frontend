@@ -107,10 +107,10 @@ export function ArrivalNotificationPage() {
             includeLabel={true}
             onQRGenerated={(data: HandoffQRData) => {
               setQrGenerated(true);
-              console.log('QR generated:', data);
+              logger.debug('QR generated:', data);
             }}
             onError={(error: Error) => {
-              console.error('QR generation error:', error);
+              logger.error('QR generation error:', error);
             }}
           />
         </div>
@@ -155,7 +155,7 @@ export function QuickHandoffModal({ deliveryId, onClose }: { deliveryId: string;
             includeLabel={false}
             onQRGenerated={(data) => {
               setQrData(data);
-              console.log('QR data:', data);
+              logger.debug('QR data:', data);
             }}
           />
         </div>
@@ -245,6 +245,7 @@ export function DeliveryListWithQR() {
  * Example 5: Using the Hook Directly for Custom UI
  */
 import { useHandoffQR, useGenerateHandoffQR, useVerifyHandoffQR } from '@/hooks/useHandoffQR';
+import { logger } from '@/lib/logger';
 
 export function CustomQRUI({ deliveryId }: { deliveryId: string }) {
   const { data: qrData, isLoading } = useHandoffQR(deliveryId);

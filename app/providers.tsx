@@ -25,7 +25,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" forcedTheme={forcedTheme}>
+      <ThemeProvider forcedTheme={forcedTheme}>
         <LanguageProvider>
           <SessionProvider>
             <CurrencyProvider>

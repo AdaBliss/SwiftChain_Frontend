@@ -13,6 +13,7 @@
 
 import { z } from 'zod';
 import type { EscrowDetails, ReleaseFundsResponse } from '@/types/escrow';
+import { logger } from '@/lib/logger';
 
 // ---------------------------------------------------------------------------
 // Wire-format schemas (validated at the service boundary)
@@ -94,7 +95,7 @@ export interface OpenDisputeResponse {
  */
 async function getEscrowDetails(escrowId: string): Promise<EscrowDetails> {
   // TODO: Replace with real Soroban contract call once stellar-sdk is installed.
-  console.warn('[escrowService] getEscrowDetails is stubbed:', escrowId);
+  logger.warn('[escrowService] getEscrowDetails is stubbed:', escrowId);
   const raw: unknown = {
     currentSignatures: 0,
     requiredSignatures: 1,
@@ -128,7 +129,7 @@ async function getEscrowDetails(escrowId: string): Promise<EscrowDetails> {
  */
 async function releaseFunds(escrowId: string): Promise<ReleaseFundsResponse> {
   // TODO: Replace with real Soroban transaction once stellar-sdk is installed.
-  console.warn('[escrowService] releaseFunds is stubbed:', escrowId);
+  logger.warn('[escrowService] releaseFunds is stubbed:', escrowId);
   return { success: true, transactionHash: 'stub-tx-hash' };
 }
 
@@ -137,7 +138,7 @@ async function releaseFunds(escrowId: string): Promise<ReleaseFundsResponse> {
  */
 async function lockEscrow(params: LockEscrowParams): Promise<LockEscrowResponse> {
   // TODO: Replace with real Soroban transaction once stellar-sdk is installed.
-  console.warn('[escrowService] lockEscrow is stubbed:', params);
+  logger.warn('[escrowService] lockEscrow is stubbed:', params);
   return {
     escrowId: `escrow-${params.deliveryId}`,
     transactionHash: 'stub-lock-tx-hash',
@@ -149,7 +150,7 @@ async function lockEscrow(params: LockEscrowParams): Promise<LockEscrowResponse>
  */
 async function releaseEscrow(params: ReleaseEscrowParams): Promise<ReleaseFundsResponse & { message?: string }> {
   // TODO: Replace with real Soroban transaction once stellar-sdk is installed.
-  console.warn('[escrowService] releaseEscrow is stubbed:', params);
+  logger.warn('[escrowService] releaseEscrow is stubbed:', params);
   return { success: true, transactionHash: 'stub-release-tx-hash' };
 }
 
@@ -158,7 +159,7 @@ async function releaseEscrow(params: ReleaseEscrowParams): Promise<ReleaseFundsR
  */
 async function openDispute(params: OpenDisputeParams): Promise<OpenDisputeResponse> {
   // TODO: Replace with real Soroban transaction once stellar-sdk is installed.
-  console.warn('[escrowService] openDispute is stubbed:', params);
+  logger.warn('[escrowService] openDispute is stubbed:', params);
   return {
     disputeId: `dispute-${params.escrowId}`,
     transactionHash: 'stub-dispute-tx-hash',

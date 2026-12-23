@@ -26,6 +26,7 @@ export function RefundTableView({ onSelectRefund }: RefundViewProps) {
   const data = useAdminRefunds(state.filters);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- React Compiler skips this component, which is safe
   const virtualizer = useVirtualizer({
     count: data.refunds.length,
     getScrollElement: () => scrollRef.current,

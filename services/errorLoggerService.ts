@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { logger } from '@/lib/logger';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 
@@ -37,7 +38,7 @@ class ErrorLoggerService {
       return data;
     } catch (error) {
       // Silently fail if logging fails - don't create infinite loop
-      console.error('Failed to log error to backend:', error);
+      logger.error('Failed to log error to backend:', error);
       return {
         success: false,
         message: 'Failed to log error',
@@ -130,7 +131,7 @@ class ErrorLoggerService {
       );
       return data;
     } catch (error) {
-      console.error('Failed to fetch error logs:', error);
+      logger.error('Failed to fetch error logs:', error);
       return [];
     }
   }
@@ -147,7 +148,7 @@ class ErrorLoggerService {
       );
       return data;
     } catch (error) {
-      console.error('Failed to clear error logs:', error);
+      logger.error('Failed to clear error logs:', error);
       return {
         success: false,
         message: 'Failed to clear error logs',

@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { ModalConfig, ModalSize, ModalPosition } from '@/services/modalService';
+import { logger } from '@/lib/logger';
 
 interface ModalProps extends ModalConfig {
   isOpen: boolean;
@@ -188,7 +189,7 @@ export default function Modal({
       try {
         await onConfirm();
       } catch (error) {
-        console.error('Modal confirm error:', error);
+        logger.error('Modal confirm error:', error);
       }
     }
   }, [onConfirm, isLoading]);

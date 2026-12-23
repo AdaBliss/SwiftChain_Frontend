@@ -1,7 +1,6 @@
 import axios from 'axios';
 import type {
   RefundStatusResponse,
-  RefundErrorResponse,
 } from '@/types/refund';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '';

@@ -3,6 +3,7 @@ import { invalidateDeliveryData } from '@/lib/cacheInvalidation';
 import { shipmentHandoffService } from '@/services/shipmentHandoffService';
 import type { HandoffQRData } from '@/types/shipment';
 import { useToast } from '@/hooks/useToast';
+import { logger } from '@/lib/logger';
 
 export function useHandoffQR(deliveryId: string, enabled: boolean = true) {
   return useQuery<HandoffQRData, Error>({
@@ -31,7 +32,7 @@ export function useGenerateHandoffQR() {
     },
     onError: (error) => {
       toast({ variant: 'error', message: 'Failed to generate QR code' });
-      console.error('QR generation error:', error);
+      logger.error('QR generation error:', error);
     },
   });
 }
@@ -50,7 +51,7 @@ export function useVerifyHandoffQR() {
     },
     onError: (error) => {
       toast({ variant: 'error', message: 'Failed to verify handoff' });
-      console.error('Handoff verification error:', error);
+      logger.error('Handoff verification error:', error);
     },
   });
 }

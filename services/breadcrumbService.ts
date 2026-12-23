@@ -1,4 +1,5 @@
 import axios from '@/lib/httpClient';
+import { logger } from '@/lib/logger';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 
@@ -31,7 +32,7 @@ export const breadcrumbService = {
       
       return String(name);
     } catch (error) {
-      console.error(`Error fetching ${type} name for ID ${id}:`, error);
+      logger.error(`Error fetching ${type} name for ID ${id}:`, error);
       // Return formatted ID as fallback
       return `${type.charAt(0).toUpperCase() + type.slice(1)} ${id}`;
     }
@@ -52,7 +53,7 @@ export const breadcrumbService = {
         if (mapped) return mapped;
       } catch (e) {
         // Ignore mapper errors and fallback to fetch
-        console.error(`Error running mapper for ${parent}:`, e);
+        logger.error(`Error running mapper for ${parent}:`, e);
       }
     }
 

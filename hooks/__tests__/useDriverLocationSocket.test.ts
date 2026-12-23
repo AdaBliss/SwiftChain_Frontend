@@ -14,7 +14,6 @@ import { useDriverLocationSocket } from '@/hooks/useDriverLocationSocket';
 import {
   driverTrackingService,
   type DriverTrackingSubscriber,
-  type DriverLocationUpdate,
 } from '@/services/driverTrackingService';
 
 // Mock the service
@@ -34,6 +33,8 @@ jest.mock('@/services/driverTrackingService', () => {
 let capturedSubscriber: DriverTrackingSubscriber | null = null;
 let capturedSubscribers: DriverTrackingSubscriber[] = [];
 
+let consoleError: jest.SpyInstance;
+
 beforeEach(() => {
   capturedSubscriber = null;
   capturedSubscribers = [];
@@ -52,7 +53,7 @@ beforeEach(() => {
   jest.useFakeTimers();
 
   // Suppress console warnings
-  jest.spyOn(console, 'error').mockImplementation();
+  consoleError = jest.spyOn(console, 'error').mockImplementation();
 });
 
 afterEach(() => {
@@ -210,8 +211,6 @@ describe('useDriverLocationSocket', () => {
 
         jest.advanceTimersByTime(100);
       });
-
-      const positionAfter100ms = { ...result.current.position };
 
       // Third update arrives before interpolation completes
       act(() => {
@@ -419,7 +418,7 @@ describe('useDriverLocationSocket', () => {
       });
 
       // Verify no console warnings about state updates after unmount
-      expect(console.error).not.toHaveBeenCalledWith(
+      expect(consoleError).not.toHaveBeenCalledWith(
         expect.stringContaining("Can't perform a React state update"),
       );
     });

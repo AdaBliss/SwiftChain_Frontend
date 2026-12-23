@@ -31,6 +31,7 @@ export function ErrorFallbackUI({
     if (onGoHome) {
       onGoHome();
     } else {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load discards the crashed React tree
       window.location.href = '/';
     }
   };

@@ -7,9 +7,10 @@
  * These are reference examples - do not import directly in production.
  */
 
-import { GlobalErrorBoundary, ErrorFallbackUI } from '@/components/shared';
+import { GlobalErrorBoundary } from '@/components/shared';
 import { useErrorHandler } from '@/hooks/useErrorHandler';
 import { useState } from 'react';
+import { logger } from '@/lib/logger';
 
 /**
  * Example 1: Basic Error Boundary at Root Level
@@ -63,15 +64,15 @@ export function Example2_SectionLevelBoundaries() {
  * Execute custom logic when errors are caught
  */
 export function Example3_CustomErrorCallback() {
-  const handleError = (error: Error, errorInfo: React.ErrorInfo) => {
+  const handleError = (error: Error, _errorInfo: React.ErrorInfo) => {
     // Track in analytics
-    console.log('Tracking error in analytics:', error.message);
+    logger.debug('Tracking error in analytics:', error.message);
 
     // Send alert to Slack/Discord/Email
-    console.log('Alerting team about error');
+    logger.debug('Alerting team about error');
 
     // Show custom toast
-    console.log('Showing toast notification to user');
+    logger.debug('Showing toast notification to user');
   };
 
   return (
@@ -137,7 +138,7 @@ export function Example5_AutoResetOnChange() {
  * Handle specific errors in async operations
  */
 export function Example6_UseErrorHandlerHook() {
-  const { handleError, handleNetworkError } = useErrorHandler();
+  const { handleNetworkError } = useErrorHandler();
 
   const fetchDeliveries = async () => {
     try {
@@ -245,8 +246,8 @@ export function Example10_CompleteIntegration() {
   const [isDark, setIsDark] = useState(false);
   const [selectedDelivery, setSelectedDelivery] = useState<string | null>(null);
 
-  const handleError = (error: Error, errorInfo: React.ErrorInfo) => {
-    console.error('Application error caught:', error);
+  const handleError = (error: Error, _errorInfo: React.ErrorInfo) => {
+    logger.error('Application error caught:', error);
     // Could send to error tracking service like Sentry
   };
 
@@ -304,7 +305,7 @@ export function Example10_CompleteIntegration() {
  * Comprehensive example of error handling in real scenarios
  */
 export function Example11_AsyncErrorHandling() {
-  const { handleError, handleNetworkError, handleReactError } = useErrorHandler();
+  const { handleError, handleNetworkError } = useErrorHandler();
 
   const handleComplexOperation = async () => {
     try {

@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { chartService, type ChartType } from '@/services/chartService';
+import { logger } from '@/lib/logger';
 
 export interface AnalyticsChart {
   type: ChartType;
@@ -44,21 +45,6 @@ export interface UseAnalyticsChartsResult {
  */
 export function useAnalyticsCharts(): UseAnalyticsChartsResult {
   const [charts, setCharts] = useState<Map<ChartType, AnalyticsChart>>(new Map());
-
-  /**
-   * Initialize or get chart state.
-   */
-  const getOrCreateChart = useCallback((chartType: ChartType): AnalyticsChart => {
-    return (
-      charts.get(chartType) ?? {
-        type: chartType,
-        isLoading: false,
-        isError: false,
-        error: null,
-        data: null,
-      }
-    );
-  }, [charts]);
 
   /**
    * Update chart state. Merges into the latest map inside the state updater so
@@ -124,7 +110,7 @@ export function useAnalyticsCharts(): UseAnalyticsChartsResult {
     try {
       await chartService.preloadChartLibrary(chartType);
     } catch (err) {
-      console.warn(`Failed to preload chart ${chartType}:`, err);
+      logger.warn(`Failed to preload chart ${chartType}:`, err);
       // Non-fatal — charts will still load on demand
     }
   }, []);

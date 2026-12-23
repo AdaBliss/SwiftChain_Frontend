@@ -10,7 +10,7 @@
  */
 
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { LiveTracker } from '@/components/maps/LiveTracker';
 import { useDriverLocationSocket } from '@/hooks/useDriverLocationSocket';
@@ -477,7 +477,7 @@ describe('LiveTracker Component', () => {
         name: 'Chinedu Okoro',
       };
 
-      const { container } = render(
+      render(
         <>
           <LiveTracker driver={mockDriver} />
           <LiveTracker driver={driver2} />

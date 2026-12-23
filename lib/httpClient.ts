@@ -34,6 +34,7 @@ function notifyAuthRequired() {
  */
 const httpClient: AxiosInstance = axios.create?.({
   baseURL: env.apiUrl,
+  withCredentials: true,
 }) || axios;
 
 // Jest's automatic Axios mock does not provide interceptor managers. Guarding

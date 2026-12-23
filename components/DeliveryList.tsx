@@ -8,6 +8,8 @@ import { AsyncContent } from '@/components/shared/AsyncContent';
 export function DeliveryList() {
   const { search, status, sortBy, hasActiveFilters, updateFilters, clearFilters } = useDeliveryFilters();
   const { data, isLoading, error, refetch } = useDeliveries({ search, status, sortBy });
+  // The API can answer with `null` or an empty body instead of a list.
+  const deliveries = Array.isArray(data) ? data : [];
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -55,14 +57,14 @@ export function DeliveryList() {
       <AsyncContent
         isLoading={isLoading}
         error={error}
-        isEmpty={!data?.length}
+        isEmpty={deliveries.length === 0}
         loadingLabel="Loading deliveries"
         emptyTitle={hasActiveFilters ? 'No deliveries match your filters' : 'No deliveries found'}
         emptyDescription={hasActiveFilters ? 'Clear the filters to see all available deliveries.' : 'New deliveries will appear here.'}
         onRetry={() => void refetch()}
       >
         <ul className="space-y-4">
-          {data?.map((del) => (
+          {deliveries.map((del) => (
             <li
               key={del.id}
               className="bg-white dark:bg-gray-800 shadow rounded-lg p-6 flex flex-col md:flex-row md:justify-between md:items-center border border-gray-200 dark:border-gray-700"
@@ -103,7 +105,7 @@ export function DeliveryList() {
           ))}
         </ul>
       </AsyncContent>
-      {hasActiveFilters && !isLoading && !error && !data?.length ? (
+      {hasActiveFilters && !isLoading && !error && deliveries.length === 0 ? (
         <button type="button" onClick={clearFilters} className="mx-auto mt-4 block font-medium text-primary hover:text-primary-dark dark:text-primary-light">
           Clear filters
         </button>

@@ -24,7 +24,7 @@ export function EscrowLock({
   onError,
 }: EscrowLockProps) {
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const { isLoading, isSuccess, error, escrowId, transactionHash, lockEscrow, reset } =
+  const { isLoading, isSuccess, error, transactionHash, lockEscrow, reset } =
     useEscrowLock();
   const { toast } = useToast();
 

@@ -36,27 +36,6 @@ export function useXLMPriceChart(): UseXLMPriceChartResult {
   const [error, setError] = useState<string | null>(null);
   const [periodDays, setPeriodDays] = useState<7 | 30>(7);
 
-  const fetchPriceData = useCallback(async (days: 7 | 30) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await priceService.getXLMPriceTrend(days);
-
-      if (response.success && response.data) {
-        setCurrentPrice(response.data.currentPrice);
-        setPercentChange(response.data.percentChange);
-        setPriceHistory(response.data.priceHistory);
-      } else {
-        setError(response.message ?? 'Failed to fetch price data');
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
 

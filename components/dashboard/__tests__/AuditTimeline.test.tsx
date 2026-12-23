@@ -3,7 +3,6 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AuditTimeline } from '@/components/dashboard/AuditTimeline';
 import { useAuditTimeline } from '@/hooks/useAuditTimeline';
-import { auditService } from '@/services/auditService';
 import type { AuditEvent } from '@/services/auditService';
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -399,7 +398,7 @@ describe('AuditTimeline — Activity Center Component', () => {
 
     it('should display error text in red color', () => {
       mockState([], false, 'Detailed error message');
-      const { container } = render(<AuditTimeline deliveryId="delivery-123" />);
+      render(<AuditTimeline deliveryId="delivery-123" />);
 
       const errorText = screen.getByText('Detailed error message');
       expect(errorText.className).toMatch(/text-red-7/);

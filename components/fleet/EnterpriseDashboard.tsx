@@ -314,6 +314,7 @@ export function EnterpriseDashboard() {
   // which element's scroll position to observe.
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- React Compiler skips this component, which is safe
   const virtualizer = useVirtualizer({
     count: drivers.length,
     getScrollElement: () => scrollContainerRef.current,

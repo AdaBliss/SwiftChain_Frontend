@@ -36,7 +36,29 @@ export function createContactFormSchema(locale: Parameters<typeof t>[1] = 'en') 
   });
 }
 
-export const contactFormSchema = createContactFormSchema();
+export const SUPPORT_CATEGORIES: { value: SupportCategory; label: string }[] =
+  [
+    { value: 'general', label: 'General Enquiry' },
+    { value: 'billing', label: 'Billing & Payments' },
+    { value: 'technical', label: 'Technical Issue' },
+    { value: 'delivery', label: 'Delivery Problem' },
+    { value: 'account', label: 'Account Support' },
+  ];
+
+export const contactFormSchema = z.object({
+  subject: z
+    .string()
+    .min(5, 'Subject must be at least 5 characters')
+    .max(100, 'Subject must be under 100 characters'),
+  category: z.enum(
+    ['general', 'billing', 'technical', 'delivery', 'account'],
+    { message: 'Please select a category' },
+  ),
+  message: z
+    .string()
+    .min(20, 'Message must be at least 20 characters')
+    .max(2000, 'Message must be under 2000 characters'),
+});
 
 export type ContactFormValues = z.infer<typeof contactFormSchema>;
 

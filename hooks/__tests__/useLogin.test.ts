@@ -7,7 +7,7 @@
  * 3. Properly handles login success/failure
  */
 
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { useRouter } from 'next/navigation';
 import { useLogin } from '@/hooks/useLogin';
 import { authService } from '@/services/authService';
@@ -42,12 +42,16 @@ describe('useLogin Hook: httpOnly Cookie Migration', () => {
       const { result } = renderHook(() => useLogin());
 
       // Simulate form submission
-      result.current.handleChange('email', 'user@example.com');
-      result.current.handleChange('password', 'password123');
+      act(() => {
+        result.current.handleChange('email', 'user@example.com');
+        result.current.handleChange('password', 'password123');
+      });
 
-      await result.current.handleSubmit({
-        preventDefault: jest.fn(),
-      } as any);
+      await act(async () => {
+        await result.current.handleSubmit({
+          preventDefault: jest.fn(),
+        } as any);
+      });
 
       await waitFor(() => {
         // Frontend should NOT store the token
@@ -75,12 +79,16 @@ describe('useLogin Hook: httpOnly Cookie Migration', () => {
 
       const { result } = renderHook(() => useLogin());
 
-      result.current.handleChange('email', 'user@example.com');
-      result.current.handleChange('password', 'password123');
+      act(() => {
+        result.current.handleChange('email', 'user@example.com');
+        result.current.handleChange('password', 'password123');
+      });
 
-      await result.current.handleSubmit({
-        preventDefault: jest.fn(),
-      } as any);
+      await act(async () => {
+        await result.current.handleSubmit({
+          preventDefault: jest.fn(),
+        } as any);
+      });
 
       await waitFor(() => {
         // sessionService.save should NOT be called
@@ -102,12 +110,16 @@ describe('useLogin Hook: httpOnly Cookie Migration', () => {
 
       const { result } = renderHook(() => useLogin());
 
-      result.current.handleChange('email', 'user@example.com');
-      result.current.handleChange('password', 'password123');
+      act(() => {
+        result.current.handleChange('email', 'user@example.com');
+        result.current.handleChange('password', 'password123');
+      });
 
-      await result.current.handleSubmit({
-        preventDefault: jest.fn(),
-      } as any);
+      await act(async () => {
+        await result.current.handleSubmit({
+          preventDefault: jest.fn(),
+        } as any);
+      });
 
       await waitFor(() => {
         // Response contains token for reference, but frontend doesn't store it
@@ -129,12 +141,16 @@ describe('useLogin Hook: httpOnly Cookie Migration', () => {
 
       const { result } = renderHook(() => useLogin());
 
-      result.current.handleChange('email', 'wrong@example.com');
-      result.current.handleChange('password', 'wrongpassword');
+      act(() => {
+        result.current.handleChange('email', 'wrong@example.com');
+        result.current.handleChange('password', 'wrongpassword');
+      });
 
-      await result.current.handleSubmit({
-        preventDefault: jest.fn(),
-      } as any);
+      await act(async () => {
+        await result.current.handleSubmit({
+          preventDefault: jest.fn(),
+        } as any);
+      });
 
       await waitFor(() => {
         // Should not redirect
@@ -154,12 +170,16 @@ describe('useLogin Hook: httpOnly Cookie Migration', () => {
 
       const { result } = renderHook(() => useLogin());
 
-      result.current.handleChange('email', 'user@example.com');
-      result.current.handleChange('password', 'password123');
+      act(() => {
+        result.current.handleChange('email', 'user@example.com');
+        result.current.handleChange('password', 'password123');
+      });
 
-      await result.current.handleSubmit({
-        preventDefault: jest.fn(),
-      } as any);
+      await act(async () => {
+        await result.current.handleSubmit({
+          preventDefault: jest.fn(),
+        } as any);
+      });
 
       await waitFor(() => {
         expect(mockPush).not.toHaveBeenCalled();
@@ -182,12 +202,16 @@ describe('useLogin Hook: httpOnly Cookie Migration', () => {
 
       const { result } = renderHook(() => useLogin());
 
-      result.current.handleChange('email', 'user@example.com');
-      result.current.handleChange('password', 'password123');
+      act(() => {
+        result.current.handleChange('email', 'user@example.com');
+        result.current.handleChange('password', 'password123');
+      });
 
-      await result.current.handleSubmit({
-        preventDefault: jest.fn(),
-      } as any);
+      await act(async () => {
+        await result.current.handleSubmit({
+          preventDefault: jest.fn(),
+        } as any);
+      });
 
       await waitFor(() => {
         // Token from response is not stored anywhere
@@ -199,10 +223,12 @@ describe('useLogin Hook: httpOnly Cookie Migration', () => {
       const { result } = renderHook(() => useLogin());
 
       // Try injection vector
-      await result.current.handleBlur('email');
+      await act(() => result.current.handleBlur('email'));
 
-      result.current.handleChange('email', '"><script>alert(1)</script>');
-      await result.current.handleBlur('email');
+      act(() => {
+        result.current.handleChange('email', '"><script>alert(1)</script>');
+      });
+      await act(() => result.current.handleBlur('email'));
 
       expect(result.current.errors.email).toBe('Please enter a valid email address');
     });
@@ -222,12 +248,16 @@ describe('useLogin Hook: httpOnly Cookie Migration', () => {
 
       const { result } = renderHook(() => useLogin());
 
-      result.current.handleChange('email', 'user@example.com');
-      result.current.handleChange('password', 'password123');
+      act(() => {
+        result.current.handleChange('email', 'user@example.com');
+        result.current.handleChange('password', 'password123');
+      });
 
-      await result.current.handleSubmit({
-        preventDefault: jest.fn(),
-      } as any);
+      await act(async () => {
+        await result.current.handleSubmit({
+          preventDefault: jest.fn(),
+        } as any);
+      });
 
       await waitFor(() => {
         // Always redirect to dashboard
@@ -240,8 +270,10 @@ describe('useLogin Hook: httpOnly Cookie Migration', () => {
     it('should validate email format', async () => {
       const { result } = renderHook(() => useLogin());
 
-      result.current.handleChange('email', 'invalid-email');
-      await result.current.handleBlur('email');
+      act(() => {
+        result.current.handleChange('email', 'invalid-email');
+      });
+      await act(() => result.current.handleBlur('email'));
 
       expect(result.current.errors.email).toBe('Please enter a valid email address');
     });
@@ -249,8 +281,10 @@ describe('useLogin Hook: httpOnly Cookie Migration', () => {
     it('should require password', async () => {
       const { result } = renderHook(() => useLogin());
 
-      result.current.handleChange('password', '');
-      await result.current.handleBlur('password');
+      act(() => {
+        result.current.handleChange('password', '');
+      });
+      await act(() => result.current.handleBlur('password'));
 
       expect(result.current.errors.password).toBe('Password is required');
     });

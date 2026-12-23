@@ -9,6 +9,7 @@
  */
 
 import { track } from '@/lib/analytics';
+import { logger } from '@/lib/logger';
 
 export interface DriverLocationUpdate {
   driverId: string;
@@ -107,7 +108,7 @@ class DriverTrackingService {
       };
 
       this.socket.onerror = (event: Event) => {
-        console.error('[DriverTrackingService] WebSocket error:', event);
+        logger.error('[DriverTrackingService] WebSocket error:', event);
         this.notifySubscribers('error', 'WebSocket connection error');
       };
 
@@ -123,7 +124,7 @@ class DriverTrackingService {
         }
       };
     } catch (error) {
-      console.error('[DriverTrackingService] Failed to create WebSocket:', error);
+      logger.error('[DriverTrackingService] Failed to create WebSocket:', error);
       this.notifySubscribers('error', 'Failed to create WebSocket connection');
       this.scheduleReconnect();
     }
@@ -134,7 +135,7 @@ class DriverTrackingService {
    */
   private scheduleReconnect(): void {
     if (this.reconnectCount >= this.reconnectConfig.maxRetries) {
-      console.error('[DriverTrackingService] Max reconnection attempts reached');
+      logger.error('[DriverTrackingService] Max reconnection attempts reached');
       this.notifySubscribers('error', 'Max reconnection attempts reached');
       return;
     }
@@ -176,7 +177,7 @@ class DriverTrackingService {
         }
       }
     } catch (error) {
-      console.error('[DriverTrackingService] Failed to parse message:', error);
+      logger.error('[DriverTrackingService] Failed to parse message:', error);
       this.notifySubscribers('error', 'Failed to parse incoming message');
     }
   }
@@ -205,7 +206,7 @@ class DriverTrackingService {
       try {
         subscriber.onLocationUpdate(update);
       } catch (error) {
-        console.error('[DriverTrackingService] Subscriber error:', error);
+        logger.error('[DriverTrackingService] Subscriber error:', error);
       }
     }
   }
@@ -239,7 +240,7 @@ class DriverTrackingService {
             break;
         }
       } catch (error) {
-        console.error('[DriverTrackingService] Subscriber callback error:', error);
+        logger.error('[DriverTrackingService] Subscriber callback error:', error);
       }
     }
   }

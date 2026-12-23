@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- the one module allowed to write to the console */
 type Details = unknown[];
 
 const enabled = process.env.NODE_ENV !== 'production';

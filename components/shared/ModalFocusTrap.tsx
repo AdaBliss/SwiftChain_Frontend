@@ -11,7 +11,7 @@
 
 'use client';
 
-import React, { useRef, useEffect, ReactNode } from 'react';
+import React, { useRef, ReactNode } from 'react';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 export interface ModalFocusTrapProps {
@@ -193,7 +193,7 @@ ModalFocusTrap.displayName = 'ModalFocusTrap';
  * Export a hook for imperatively managing ModalFocusTrap instances
  * Useful for advanced patterns where you need external control
  */
-export function useModalFocusTrap(id: string) {
+export function useModalFocusTrap(_id: string) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   return {

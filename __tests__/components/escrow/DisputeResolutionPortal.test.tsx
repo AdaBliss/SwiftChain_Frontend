@@ -1,10 +1,8 @@
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { DisputeResolutionPortal } from '@/components/escrow/DisputeResolutionPortal';
 import { EvidenceMediaDropzone } from '@/components/escrow/EvidenceMediaDropzone';
 import { useDisputeEvidenceUpload } from '@/hooks/useDisputeEvidenceUpload';
 import { disputeResolutionService } from '@/services/disputeResolutionService';
-import { imageCompressionService } from '@/services/imageCompressionService';
 import type { EvidenceFile } from '@/types/disputeResolution';
 
 jest.mock('sonner', () => ({

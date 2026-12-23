@@ -1,12 +1,8 @@
 import { useState } from 'react';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HighValueCargoMultiSigModal } from '@/components/escrow/HighValueCargoMultiSigModal';
-import {
-  highValueCargoService,
-  HighValueCargoServiceError,
-} from '@/services/highValueCargoService';
 import {
   useHighValueCargoApproval,
   type UseHighValueCargoApprovalResult,
@@ -19,7 +15,6 @@ import {
   domesticApprovalResponse,
   expiredApprovalResponse,
   readyApprovalResponse,
-  submitApprovalResponse,
 } from '@/hooks/__tests__/fixtures/highValueCargoApiResponses';
 
 jest.mock('@/services/highValueCargoService', () => {
@@ -29,13 +24,6 @@ jest.mock('@/services/highValueCargoService', () => {
     highValueCargoService: { getApproval: jest.fn(), submitApproval: jest.fn() },
   };
 });
-
-const mockGetApproval = highValueCargoService.getApproval as jest.MockedFunction<
-  typeof highValueCargoService.getApproval
->;
-const mockSubmitApproval = highValueCargoService.submitApproval as jest.MockedFunction<
-  typeof highValueCargoService.submitApproval
->;
 
 jest.mock('@/hooks/useHighValueCargoApproval', () => ({
   ...jest.requireActual('@/hooks/useHighValueCargoApproval'),
@@ -109,12 +97,6 @@ const mockUseHighValueCargoApproval = useHighValueCargoApproval as jest.MockedFu
 
 /** 2h 30m 15s, matching the fixed fixture clock. */
 const REMAINING_MS = 2 * 3_600_000 + 30 * 60_000 + 15_000;
-
-async function findDialog() {
-  const dialog = await screen.findByRole('dialog', { name: 'High-value cargo approval' });
-  await within(dialog).findByText('Shipment value');
-  return dialog;
-}
 
 describe('HighValueCargoMultiSigModal', () => {
   beforeEach(() => {

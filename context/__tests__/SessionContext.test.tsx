@@ -11,14 +11,15 @@ import React from 'react';
 import { render, waitFor } from '@testing-library/react';
 import { SessionProvider, useSession } from '@/context/SessionContext';
 import * as authApiService from '@/services/auth.service';
+import { useAuthStore } from '@/store/authStore';
 
 jest.mock('@/services/auth.service');
-jest.mock('@/store/authStore');
 
 describe('SessionContext: httpOnly Cookie Migration', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     localStorage.clear();
+    useAuthStore.getState().clearUser();
   });
 
   describe('Session verification on mount', () => {

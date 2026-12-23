@@ -85,7 +85,7 @@ export const WebSocketProvider = ({
       // both network drops and server restarts.
       const socket = socketService.socket;
       let onConnect: (() => void) | undefined;
-      let onDisconnect: (() => void) | undefined;
+      let onDisconnect: ((reason?: string) => void) | undefined;
       let onConnectError: ((err: Error) => void) | undefined;
 
       if (socket && typeof socket.on === 'function') {
@@ -94,7 +94,10 @@ export const WebSocketProvider = ({
           setError(null);
           setReconnectAttempts(0);
         };
-        onDisconnect = () => setStatus('disconnected');
+        onDisconnect = (reason?: string) => {
+          // Any other drop is retried, and the service reports `reconnecting`.
+          if (reason === 'io client disconnect') setStatus('disconnected');
+        };
         onConnectError = (err: Error) => {
           setStatus('error');
           setError(err instanceof Error ? err : new Error(String(err)));
@@ -105,6 +108,7 @@ export const WebSocketProvider = ({
         socket.on('connect_error', onConnectError);
 
         if (socket.connected) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- adopts a connection opened before we subscribed
           setStatus('connected');
         }
       }

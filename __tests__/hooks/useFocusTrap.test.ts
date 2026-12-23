@@ -4,7 +4,6 @@
  */
 
 import { renderHook, act } from '@testing-library/react';
-import { useRef } from 'react';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 describe('useFocusTrap Hook', () => {

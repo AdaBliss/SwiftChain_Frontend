@@ -6,6 +6,7 @@
 
 import axios from '@/lib/httpClient';
 import { toApiError } from '@/lib/errorUtils';
+import { logger } from '@/lib/logger';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 
@@ -55,7 +56,7 @@ export const layoutService = {
       return data;
     } catch (caught) {
       const error = toApiError(caught);
-      console.error('Failed to fetch layout config:', error.message);
+      logger.error('Failed to fetch layout config:', error.message);
       // Return default config on error
       return {
         success: false,
@@ -77,7 +78,7 @@ export const layoutService = {
       return data;
     } catch (caught) {
       const error = toApiError(caught);
-      console.error('Failed to fetch navigation items:', error.message);
+      logger.error('Failed to fetch navigation items:', error.message);
       return {
         success: false,
         message: error.response?.data?.message || 'Failed to fetch navigation items',
@@ -104,7 +105,7 @@ export const layoutService = {
       return data;
     } catch (caught) {
       const error = toApiError(caught);
-      console.error('Failed to fetch layout preferences:', error.message);
+      logger.error('Failed to fetch layout preferences:', error.message);
       return {
         success: false,
         message: 'Failed to fetch preferences',
@@ -133,7 +134,7 @@ export const layoutService = {
       return data;
     } catch (caught) {
       const error = toApiError(caught);
-      console.error('Failed to save layout preferences:', error.message);
+      logger.error('Failed to save layout preferences:', error.message);
       return {
         success: false,
         message: 'Failed to save preferences',

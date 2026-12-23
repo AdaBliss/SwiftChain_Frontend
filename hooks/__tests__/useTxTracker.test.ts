@@ -134,7 +134,7 @@ describe('useTxTracker Hook', () => {
         new Error('Network error')
       );
 
-      const { result } = renderHook(() => useTxTracker(MOCK_TX_HASH), {
+      renderHook(() => useTxTracker(MOCK_TX_HASH), {
         wrapper: createWrapper(),
       });
 
@@ -418,7 +418,7 @@ describe('useTxTracker Hook', () => {
         return response;
       });
 
-      const { result, rerender } = renderHook(() => useTxTracker(MOCK_TX_HASH), {
+      const { result } = renderHook(() => useTxTracker(MOCK_TX_HASH), {
         wrapper: createWrapper(),
       });
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { exportDataService, type ExportDataResponse } from '@/services/exportDataService';
+import { exportDataService } from '@/services/exportDataService';
 
 export interface UseExportDataResult {
   /** True while generating export file */

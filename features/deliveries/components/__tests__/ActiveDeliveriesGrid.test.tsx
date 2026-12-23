@@ -24,7 +24,7 @@
  * browser engine would be needed. See the PR description for details.
  */
 
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ActiveDeliveriesGrid } from '@/features/deliveries/components/ActiveDeliveriesGrid';
 import type { Delivery } from '@/types/delivery';

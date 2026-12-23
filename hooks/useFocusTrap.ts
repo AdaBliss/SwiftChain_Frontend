@@ -8,7 +8,6 @@
 
 import { useEffect, useRef } from 'react';
 import {
-  getFocusableElements,
   getFirstFocusableElement,
   focusElement,
   restoreFocus,

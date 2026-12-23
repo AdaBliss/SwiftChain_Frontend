@@ -5,9 +5,7 @@ import { walletService } from '@/services/walletService';
 import { freighterService } from '@/services/freighterService';
 import { sessionService } from '@/services/sessionService';
 import {
-  mockWalletConnectResponse,
   mockWalletConnectFailureResponse,
-  mockWalletDisconnectResponse,
 } from './fixtures/walletApiResponses';
 
 const mockPush = jest.fn();

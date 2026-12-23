@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { modalService, ModalConfig, ModalTemplate } from '@/services/modalService';
 import { toApiError } from '@/lib/errorUtils';
+import { logger } from '@/lib/logger';
 
 export interface UseModalReturn {
   isOpen: boolean;
@@ -82,7 +83,7 @@ export function useModal(): UseModalReturn {
       return [];
     } catch (caught) {
       const err = toApiError(caught);
-      console.error('Failed to fetch templates:', err.message);
+      logger.error('Failed to fetch templates:', err.message);
       return [];
     } finally {
       setIsLoading(false);
@@ -113,7 +114,7 @@ export function useModal(): UseModalReturn {
       }
     } catch (caught) {
       const err = toApiError(caught);
-      console.error('Failed to open template:', err.message);
+      logger.error('Failed to open template:', err.message);
     } finally {
       setIsLoading(false);
     }

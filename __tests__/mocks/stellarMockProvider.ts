@@ -117,7 +117,7 @@ export class MockStellarServer {
    * Returns transaction hash or throws configured error
    * Sets up subsequent getTransaction() calls to return the configured response
    */
-  async sendTransaction(transaction: any): Promise<MockSendTransactionResponse> {
+  async sendTransaction(_transaction: any): Promise<MockSendTransactionResponse> {
     if (this.config.sendTransactionError) {
       throw this.config.sendTransactionError;
     }
@@ -206,7 +206,7 @@ export class MockWallet {
    */
   async signTransaction(
     xdr: string,
-    options: { networkPassphrase: string },
+    _options: { networkPassphrase: string },
   ): Promise<string> {
     if (this.config.walletSignError) {
       throw this.config.walletSignError;

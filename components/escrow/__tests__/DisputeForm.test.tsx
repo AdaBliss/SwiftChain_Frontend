@@ -1,7 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import DisputeForm from '@/components/escrow/DisputeForm';
-import * as escrowServiceModule from '@/services/escrowService';
 
 // Mock the useDisputeForm hook
 jest.mock('@/hooks/useDisputeForm', () => {
@@ -62,7 +60,7 @@ jest.mock('sonner', () => ({
 
 // Mock next/link
 jest.mock('next/link', () => {
-  return ({ children, href }: any) => children;
+  return ({ children }: any) => children;
 });
 
 const { __mockSubmitDispute } = jest.requireMock('@/hooks/useDisputeForm') as {

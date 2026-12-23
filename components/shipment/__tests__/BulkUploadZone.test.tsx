@@ -1,6 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { BulkUploadZone } from '../BulkUploadZone';
 import { useBulkUploadZone } from '@/hooks/useBulkUploadZone';
 import { useToast } from '@/hooks/useToast';

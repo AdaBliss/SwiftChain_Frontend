@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
 import { breadcrumbService } from '@/services/breadcrumbService';
+import { logger } from '@/lib/logger';
 
 export interface Breadcrumb {
   label: string;
@@ -106,7 +107,7 @@ export const useBreadcrumbs = (): UseBreadcrumbsReturn => {
                 setCachedLabel(cacheKey, fetchedLabel);
               } catch (err) {
                 // Log error but continue with fallback label
-                console.warn(`Failed to fetch label for ${parentSegment}/${segment}:`, err);
+                logger.warn(`Failed to fetch label for ${parentSegment}/${segment}:`, err);
               }
             }
           }

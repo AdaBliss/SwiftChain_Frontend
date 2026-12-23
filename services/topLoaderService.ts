@@ -31,21 +31,6 @@ class TopLoaderService {
    * This works with Next.js App Router navigation
    */
   private setupRouterListeners(): void {
-    // Listen to navigation start (using MutationObserver or custom events)
-    // For Next.js App Router, we monitor URL changes
-    let lastUrl = window.location.href;
-
-    const checkUrlChange = () => {
-      const currentUrl = window.location.href;
-      if (currentUrl !== lastUrl) {
-        lastUrl = currentUrl;
-        this.notifyListeners(true);
-
-        // Simulate completion after a short delay
-        this.scheduleCompletion();
-      }
-    };
-
     // Monitor URL changes
     window.addEventListener('popstate', () => {
       this.notifyListeners(true);

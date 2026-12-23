@@ -4,11 +4,10 @@ import type { TransactionStatus } from '@/types/transaction';
 
 const transactionStatusSchema = z.enum([
   'PENDING',
-  'PROCESSING',
-  'COMPLETED',
+  'CONFIRMED',
+  'SUCCESS',
   'FAILED',
-  'CANCELLED',
-]) as unknown as z.ZodType<TransactionStatus>;
+]) satisfies z.ZodType<TransactionStatus>;
 
 export const TransactionRecordSchema = z.object({
   id: z.string(),

@@ -1,4 +1,5 @@
-import { execFileSync } from 'child_process';
+import { spawnSync } from 'child_process';
+import { readFileSync } from 'fs';
 import path from 'path';
 
 const repoRoot = path.resolve(__dirname, '..');
@@ -13,7 +14,7 @@ type LintMessage = {
 jest.setTimeout(180000);
 
 function lint(code: string, filename: string): LintMessage[] {
-  const stdout = execFileSync(
+  const { stdout } = spawnSync(
     process.execPath,
     [eslintBin, '--stdin', '--stdin-filename', filename, '--format', 'json'],
     { cwd: repoRoot, input: code, encoding: 'utf8' }
@@ -25,15 +26,14 @@ function lint(code: string, filename: string): LintMessage[] {
 const ruleIds = (messages: LintMessage[]) => messages.map((message) => message.ruleId);
 
 describe('ESLint ruleset', () => {
-  it('flags console.log while allowing console.error and console.warn', () => {
-    expect(ruleIds(lint('export function f() {\n  console.log("noise");\n}\n', 'lib/sample.ts'))).toContain(
-      'no-console'
-    );
-
-    for (const method of ['error', 'warn']) {
-      const messages = lint(`export function f() {\n  console.${method}("diagnostic");\n}\n`, 'lib/sample.ts');
-      expect(messages.filter((message) => message.ruleId === 'no-console')).toEqual([]);
+  it('flags direct console use everywhere except the shared logger', () => {
+    for (const method of ['log', 'error', 'warn']) {
+      const code = `export function f() {\n  console.${method}("diagnostic");\n}\n`;
+      expect(ruleIds(lint(code, 'lib/sample.ts'))).toContain('no-console');
     }
+
+    const logger = readFileSync(path.join(repoRoot, 'lib', 'logger.ts'), 'utf8');
+    expect(ruleIds(lint(logger, 'lib/logger.ts'))).not.toContain('no-console');
   });
 
   it('reports unused TypeScript bindings once, through the TS-aware rule', () => {

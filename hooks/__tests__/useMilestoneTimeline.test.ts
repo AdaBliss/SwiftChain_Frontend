@@ -111,11 +111,11 @@ describe('useMilestoneTimeline', () => {
     it('disables the query when deliveryId is null or undefined', () => {
       // When disabled, isLoading should still be managed by the query
       // This is expected behavior in TanStack Query
-      const { result: resultWithNull } = renderHook(() => useMilestoneTimeline(null), {
+      renderHook(() => useMilestoneTimeline(null), {
         wrapper: createWrapper(),
       });
 
-      const { result: resultWithUndefined } = renderHook(
+      renderHook(
         () => useMilestoneTimeline(undefined),
         { wrapper: createWrapper() }
       );
@@ -125,7 +125,7 @@ describe('useMilestoneTimeline', () => {
     });
 
     it('respects the enabled parameter', () => {
-      const { result } = renderHook(() => useMilestoneTimeline('delivery-1', false), {
+      renderHook(() => useMilestoneTimeline('delivery-1', false), {
         wrapper: createWrapper(),
       });
 
@@ -232,7 +232,7 @@ describe('useMilestoneTimeline', () => {
     });
 
     it('throws an error when deliveryId is not provided', () => {
-      const { result } = renderHook(() => useMilestoneTimeline(null), {
+      renderHook(() => useMilestoneTimeline(null), {
         wrapper: createWrapper(),
       });
 

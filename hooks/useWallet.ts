@@ -28,7 +28,6 @@ export function useWallet() {
   const address = useWalletStore((state) => state.address);
   const isConnected = useWalletStore((state) => state.isConnected);
   const setWallet = useWalletStore((state) => state.setWallet);
-  const clearWalletState = useWalletStore((state) => state.clearWalletState);
 
   const [isFreighterInstalled, setIsFreighterInstalled] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);

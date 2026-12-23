@@ -8,11 +8,10 @@
  */
 
 import type { EscrowStatus } from '@/types/status';
-import type { TransactionDirection } from '@/types/transactionHistory';
 import type {
-  EscrowStatusResponse,
-  TransactionHistoryItem,
-} from '@/lib/schemas/transactionResponses';
+  CrossBorderTransaction,
+  TransactionDirection,
+} from '@/types/transactionHistory';
 
 /** Stellar assets carry up to 7 decimal places. */
 const MAX_ASSET_DECIMALS = 7;
@@ -72,8 +71,8 @@ export function formatFiatAmount(
 
 /** Prefixes an amount with the direction sign a user expects on a ledger. */
 export function formatSignedAssetAmount(
-  amount: TransactionHistoryItem['amount'],
-  assetCode: TransactionHistoryItem['assetCode'],
+  amount: CrossBorderTransaction['amount'],
+  assetCode: CrossBorderTransaction['assetCode'],
   direction: TransactionDirection,
 ): string {
   const formatted = formatAssetAmount(amount, assetCode);
@@ -83,29 +82,29 @@ export function formatSignedAssetAmount(
 
 /** Turns the wire-format escrow status into sentence-case display text. */
 export function formatEscrowStatus(
-  status: EscrowStatusResponse['status'] | undefined,
+  status: EscrowStatus | undefined,
 ): string {
   return ESCROW_STATUS_LABELS[status ?? 'Unknown'] ?? 'Unknown';
 }
 
 /** Tailwind classes for an escrow status badge, with a neutral fallback. */
 export function escrowStatusStyle(
-  status: EscrowStatusResponse['status'] | undefined,
+  status: EscrowStatus | undefined,
 ): string {
   return ESCROW_STATUS_STYLES[status ?? 'Unknown'] ?? ESCROW_STATUS_STYLES.NOT_LOCKED;
 }
 
 /** Renders a corridor as `NG -> GB`, using an arrow the terminal-safe way. */
 export function formatCorridor(
-  origin: TransactionHistoryItem['originCurrency'],
-  destination: TransactionHistoryItem['destinationCurrency'],
+  origin: CrossBorderTransaction['originCountry'],
+  destination: CrossBorderTransaction['destinationCountry'],
 ): string {
   return `${origin} → ${destination}`;
 }
 
 /** Short, unambiguous date for a history row, e.g. `Apr 25, 2026`. */
 export function formatTransactionDate(
-  iso: TransactionHistoryItem['createdAt'],
+  iso: CrossBorderTransaction['createdAt'],
 ): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return UNKNOWN_AMOUNT;

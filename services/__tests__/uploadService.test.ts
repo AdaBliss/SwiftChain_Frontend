@@ -1,4 +1,4 @@
-import { uploadService, type FileUploadError } from '@/services/uploadService';
+import { uploadService } from '@/services/uploadService';
 
 describe('uploadService', () => {
   describe('validateFile', () => {

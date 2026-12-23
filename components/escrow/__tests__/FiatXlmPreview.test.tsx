@@ -13,6 +13,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { FiatXlmPreview } from '@/components/escrow/FiatXlmPreview';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { LanguageContext, type Locale } from '@/contexts/LanguageContext';
 
 // Mock the hook
 jest.mock('@/hooks/useFiatXlmSlippage', () => ({
@@ -21,15 +22,14 @@ jest.mock('@/hooks/useFiatXlmSlippage', () => ({
 
 import { useFiatXlmSlippage } from '@/hooks/useFiatXlmSlippage';
 
-// Mock the service
-jest.mock('@/services/fxService', () => ({
-  formatNgn: (amount: number) => {
-    return new Intl.NumberFormat('en-NG', {
-      style: 'currency',
-      currency: 'NGN',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount);
+// Mock the API; formatting is exercised for real
+jest.mock('@/services/currencyRateService', () => ({
+  currencyRateService: {
+    getXlmRate: jest.fn(async (fiatCode: string) => ({
+      fiatCode,
+      xlmRate: fiatCode === 'NGN' ? 1000 : 0.5,
+      updatedAt: '2026-01-01T00:00:00Z',
+    })),
   },
 }));
 
@@ -101,6 +101,59 @@ describe('FiatXlmPreview', () => {
       fireEvent.click(cancelButton);
 
       expect(mockCancel).toHaveBeenCalled();
+    });
+  });
+
+  describe('locale', () => {
+    const renderWithLocale = (locale: Locale | undefined) => {
+      if (locale) localStorage.setItem('swiftchain-language', locale);
+      return render(
+        <QueryClientProvider client={createQueryClient()}>
+          <LanguageContext.Provider
+            value={{ locale: locale as Locale, setLocale: jest.fn() }}
+          >
+            <FiatXlmPreview
+              xlmAmount={10}
+              quotedNgnAmount={12345.6}
+              currentRate={1000}
+              onConfirm={jest.fn()}
+              onCancel={jest.fn()}
+            />
+          </LanguageContext.Provider>
+        </QueryClientProvider>,
+      );
+    };
+
+    const format = (amount: number, currency: string, locale: string) =>
+      new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency,
+        currencyDisplay: 'narrowSymbol',
+      }).format(amount);
+
+    afterEach(() => {
+      localStorage.clear();
+      jest.restoreAllMocks();
+    });
+
+    // Hausa puts a space after the symbol, so it differs from en-NG.
+    it.each<Locale>(['en', 'ha'])('formats fiat amounts for %s', async (locale) => {
+      const { container } = renderWithLocale(locale);
+
+      expect(await screen.findByText('(USD)')).toBeInTheDocument();
+      expect(container).toHaveTextContent(format(12345.6, 'NGN', locale).replace(/\s/g, ' '));
+      expect(container).toHaveTextContent(format(1234.56, 'NGN', locale).replace(/\s/g, ' '));
+      expect(container).toHaveTextContent(format(5, 'USD', locale).replace(/\s/g, ' '));
+    });
+
+    it('falls back to en-US when no locale is set', () => {
+      const numberFormat = jest.spyOn(Intl, 'NumberFormat');
+      renderWithLocale(undefined);
+
+      expect(numberFormat.mock.calls.length).toBeGreaterThan(0);
+      numberFormat.mock.calls.forEach(([locales]) => {
+        expect(locales).toEqual(['en-US', 'en-US']);
+      });
     });
   });
 

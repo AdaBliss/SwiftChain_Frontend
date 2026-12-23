@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { deliveriesService } from '../services/deliveries.service';
-import { StatusTimeline, StatusEvent } from '../types/delivery';
+import { StatusTimeline } from '../types/delivery';
 
 export function useStatusTimeline(deliveryId: string) {
   const query = useQuery<StatusTimeline, Error>({

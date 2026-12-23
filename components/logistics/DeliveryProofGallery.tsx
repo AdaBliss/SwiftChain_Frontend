@@ -31,6 +31,7 @@ function Thumbnail({ doc, isSelected, onSelect }: ThumbnailProps) {
           : 'border-gray-200 hover:border-sky-300'
       } bg-gray-50 dark:bg-gray-800`}
     >
+      {/* eslint-disable-next-line @next/next/no-img-element -- served by the API, not a configured image host */}
       <img
         src={proofImageUrl(doc)}
         alt={doc.filename}
@@ -65,8 +66,6 @@ function ZoomModal({
   onNext,
   onPrev,
 }: ZoomModalProps): React.ReactElement | null {
-  if (!doc || !isOpen) return null;
-
   const [scale, setScale] = useState(1);
   const imgRef = useRef<HTMLImageElement>(null);
 
@@ -78,6 +77,8 @@ function ZoomModal({
     },
     []
   );
+
+  if (!doc || !isOpen) return null;
 
   return (
     <motion.div
@@ -119,6 +120,7 @@ function ZoomModal({
           className="relative max-w-full max-h-full cursor-grab active:cursor-grabbing"
           onWheel={handleWheel}
         >
+          {/* eslint-disable-next-line @next/next/no-img-element -- served by the API, not a configured image host */}
           <img
             src={proofImageUrl(doc)}
             alt={doc.filename}

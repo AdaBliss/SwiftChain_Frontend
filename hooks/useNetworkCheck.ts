@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { networkService } from '@/services/networkService';
-import { toApiError } from '@/lib/errorUtils';
 
 // Minimal local type for the network info returned by the backend.
 // Keep this small to avoid coupling to a non-exported service type.

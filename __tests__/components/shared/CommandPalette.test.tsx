@@ -1,6 +1,6 @@
 // @ts-nocheck
 'use client';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as hookModule from '@/hooks/useCommandPalette';
 import * as serviceModule from '@/services/commandPaletteService';
@@ -32,7 +32,7 @@ jest.mock('cmdk', () => {
     </div>
   );
   const Item = ({ children, onSelect }: any) => (
-    <div role="option" onClick={onSelect}>
+    <div role="option" aria-selected={false} onClick={onSelect}>
       {children}
     </div>
   );
