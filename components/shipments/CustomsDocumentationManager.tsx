@@ -19,12 +19,14 @@ import {
   Upload,
 } from 'lucide-react';
 import { useCustomsDocs } from '@/hooks/useCustomsDocs';
+import CustomsAutoFillSection from '@/components/shipments/CustomsAutoFillSection';
 import {
   CUSTOMS_DOC_TYPES,
   CUSTOMS_DOC_TYPE_LABELS,
   type CustomsDocument,
   type CustomsDocStatus,
   type CustomsDocType,
+  type CustomsFieldValues,
   type ExpiryUrgency,
 } from '@/types/customsDocumentation';
 
@@ -54,11 +56,36 @@ function expiryLabel(document: CustomsDocument, days: number | null): string {
 
 interface CustomsDocumentationManagerProps {
   shipmentId?: string;
+  /** When both are set, HS code and customs fields are suggested from the route. */
+  origin?: string;
+  destination?: string;
+  /** Receives the user's current customs values for shipment submission. */
+  onCustomsValuesChange?: (values: CustomsFieldValues) => void;
 }
 
 export default function CustomsDocumentationManager({
   shipmentId,
+  origin,
+  destination,
+  onCustomsValuesChange,
 }: CustomsDocumentationManagerProps) {
+  const showAutoFill = origin !== undefined || destination !== undefined;
+
+  return (
+    <>
+      {showAutoFill && (
+        <CustomsAutoFillSection
+          origin={origin}
+          destination={destination}
+          onValuesChange={onCustomsValuesChange}
+        />
+      )}
+      <CustomsDocumentList shipmentId={shipmentId} />
+    </>
+  );
+}
+
+function CustomsDocumentList({ shipmentId }: { shipmentId?: string }) {
   const {
     documents,
     filteredDocuments,

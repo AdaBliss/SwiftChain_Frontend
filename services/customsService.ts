@@ -8,7 +8,11 @@ import type {
   DocumentListResponse,
   UpdateResponse,
   ExpiringDocumentList,
+  CustomsSuggestion,
+  CustomsSuggestionResponse,
+  HsCodeSuggestion,
 } from '@/types/customsDocumentation';
+import { CUSTOMS_AUTOFILL_FIELDS } from '@/types/customsDocumentation';
 
 export type {
   CustomsDocument,
@@ -84,6 +88,54 @@ export function normalizeAPIError(
   return new APIError(fallbackMessage, 0);
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Validates and normalizes the backend suggestion payload. Malformed or
+ * partial entries are dropped rather than trusted.
+ */
+export function normalizeCustomsSuggestion(
+  payload: CustomsSuggestionResponse['data']
+): CustomsSuggestion {
+  const hsCodes: HsCodeSuggestion[] = [];
+  if (payload && Array.isArray(payload.hsCodes)) {
+    for (const entry of payload.hsCodes) {
+      if (
+        isRecord(entry) &&
+        typeof entry.code === 'string' &&
+        entry.code.trim()
+      ) {
+        hsCodes.push({
+          code: entry.code.trim(),
+          description:
+            typeof entry.description === 'string' ? entry.description : '',
+        });
+      }
+    }
+  }
+
+  const fields: CustomsSuggestion['fields'] = {};
+  if (payload && isRecord(payload.fields)) {
+    for (const key of CUSTOMS_AUTOFILL_FIELDS) {
+      const value = payload.fields[key];
+      if (typeof value === 'string' && value.trim()) {
+        fields[key] = value.trim();
+      }
+    }
+  }
+
+  if (!fields.hsCode && hsCodes.length > 0) {
+    fields.hsCode = hsCodes[0].code;
+  }
+  if (!fields.goodsDescription && hsCodes.length > 0 && hsCodes[0].description) {
+    fields.goodsDescription = hsCodes[0].description;
+  }
+
+  return { hsCodes, fields };
+}
+
 export interface UploadDocumentParams {
   file?: File | Blob;
   document?: File | Blob;
@@ -103,6 +155,46 @@ export interface UploadDocumentParams {
  * Data Source: All data is retrieved from the backend API (no inline mock objects).
  */
 export const customsService = {
+  /**
+   * Request customs suggestions (HS codes and related field values) for a
+   * shipment route.
+   *
+   * @param origin Shipment origin
+   * @param destination Shipment destination
+   * @param signal Optional AbortSignal
+   * @returns Normalized CustomsSuggestion
+   */
+  async getCustomsSuggestions(
+    origin: string,
+    destination: string,
+    signal?: AbortSignal
+  ): Promise<CustomsSuggestion> {
+    if (!origin?.trim() || !destination?.trim()) {
+      throw new APIError('Origin and destination are required', 400);
+    }
+
+    try {
+      const response = await axios.get<CustomsSuggestionResponse>(
+        `${API_BASE_URL}/api/shipments/customs-suggestions`,
+        {
+          params: { origin: origin.trim(), destination: destination.trim() },
+          signal,
+        }
+      );
+
+      if (!response.data || !response.data.success) {
+        throw new APIError(
+          response.data?.message || 'Failed to retrieve customs suggestions',
+          response.status
+        );
+      }
+
+      return normalizeCustomsSuggestion(response.data.data);
+    } catch (error) {
+      throw normalizeAPIError(error, 'Failed to retrieve customs suggestions');
+    }
+  },
+
   /**
    * Upload a customs document with optional file upload progress tracking.
    *
