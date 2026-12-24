@@ -36,15 +36,6 @@ export function createContactFormSchema(locale: Parameters<typeof t>[1] = 'en') 
   });
 }
 
-export const SUPPORT_CATEGORIES: { value: SupportCategory; label: string }[] =
-  [
-    { value: 'general', label: 'General Enquiry' },
-    { value: 'billing', label: 'Billing & Payments' },
-    { value: 'technical', label: 'Technical Issue' },
-    { value: 'delivery', label: 'Delivery Problem' },
-    { value: 'account', label: 'Account Support' },
-  ];
-
 export const contactFormSchema = z.object({
   subject: z
     .string()

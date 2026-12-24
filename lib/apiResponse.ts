@@ -13,7 +13,7 @@
  */
 
 import axios from 'axios';
-import { ZodError, type ZodType, type ZodTypeDef } from 'zod';
+import { ZodError, type ZodType } from 'zod';
 
 /** Standard backend response envelope. */
 export interface ApiEnvelope<T> {
@@ -182,7 +182,7 @@ export function getErrorMessage(error: unknown, fallback = DEFAULT_ERROR_MESSAGE
  */
 export function mapResponse<Out, In = unknown>(
   raw: unknown,
-  schema: ZodType<Out, ZodTypeDef, In>,
+  schema: ZodType<Out, In>,
 ): Out {
   const result = schema.safeParse(raw);
   if (!result.success) throw toApiError(result.error);
@@ -194,11 +194,11 @@ export function mapResponse<Out, In = unknown>(
  * - `success: false` -> throws `ApiError` carrying message/code/field errors
  * - with a schema -> validates `data` through `mapResponse`
  */
-export function unwrapEnvelope<Out>(envelope: unknown, schema: ZodType<Out, ZodTypeDef, unknown>): Out;
+export function unwrapEnvelope<Out>(envelope: unknown, schema: ZodType<Out, unknown>): Out;
 export function unwrapEnvelope<T = unknown>(envelope: unknown): T;
 export function unwrapEnvelope(
   envelope: unknown,
-  schema?: ZodType<unknown, ZodTypeDef, unknown>,
+  schema?: ZodType<unknown, unknown>,
 ): unknown {
   if (!isRecord(envelope) || typeof envelope.success !== 'boolean') {
     throw new ApiError('The server returned an invalid response.', {

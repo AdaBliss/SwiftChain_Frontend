@@ -43,7 +43,9 @@ export const shipmentWizardSchema = senderSchema
   .merge(cargoSchema)
   .merge(paymentSchema);
 
-export type ShipmentWizardValues = z.infer<typeof shipmentWizardSchema>;
+export type ShipmentWizardValues = z.output<typeof shipmentWizardSchema>;
+/** Raw form values: coerced fields (weightKg, amountXlm) accept any input. */
+export type ShipmentWizardInput = z.input<typeof shipmentWizardSchema>;
 export type ShipmentWizardStep = 0 | 1 | 2;
 
 export const SHIPMENT_WIZARD_STEPS = [
@@ -68,7 +70,7 @@ export function useShipmentWizard() {
   const [step, setStep] = useState<ShipmentWizardStep>(0);
   const queryClient = useQueryClient();
 
-  const form = useForm<ShipmentWizardValues>({
+  const form = useForm<ShipmentWizardInput, unknown, ShipmentWizardValues>({
     resolver: zodResolver(shipmentWizardSchema),
     mode: 'onTouched',
     shouldUnregister: false,
