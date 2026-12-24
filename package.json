@@ -10,7 +10,9 @@
     "lint": "eslint . --max-warnings 0",
     "lint:names": "node tooling/check-naming.mjs",
     "type-check": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "cy:open": "cypress open --e2e",
+    "cy:run": "cypress run --e2e"
   },
   "engines": {
     "node": ">=20.9.0",
@@ -72,6 +74,7 @@
     "@types/prismjs": "^1.26.6",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "cypress": "16.7.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "jest": "^30.5.2",
