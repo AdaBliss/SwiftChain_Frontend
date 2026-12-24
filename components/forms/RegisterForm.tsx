@@ -14,7 +14,6 @@ export default function RegisterForm() {
     handleRoleSelect,
     handlePersonalDetailsSubmit,
     handleDriverDetailsSubmit,
-    handleFinalSubmit,
     errors,
     setErrors,
   } = useRegistration();
@@ -30,6 +29,7 @@ export default function RegisterForm() {
     phone,
     businessName,
     businessRegistration,
+    referralCode,
     licenseNumber,
     licenseExpiry,
     vehicleType,
@@ -46,6 +46,7 @@ export default function RegisterForm() {
     phone,
     businessName: businessName || '',
     businessRegistration: businessRegistration || '',
+    referralCode: referralCode || '',
     licenseNumber: licenseNumber || '',
     licenseExpiry: licenseExpiry || '',
     vehicleType: vehicleType || '',
@@ -188,11 +189,7 @@ export default function RegisterForm() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (isDriver) {
-            handlePersonalDetailsSubmit(formData);
-          } else {
-            handleFinalSubmit();
-          }
+          void handlePersonalDetailsSubmit(formData);
         }}
         className="max-w-2xl mx-auto p-6"
       >
@@ -331,6 +328,17 @@ export default function RegisterForm() {
             onChange={(value) => handleInputChange('licenseNumber', value)}
           />
         )}
+
+        {/* Referral Code (optional, validated by the backend) */}
+        <InputField
+          name="referralCode"
+          label="Referral Code (optional)"
+          type="text"
+          placeholder="Enter a referral code if you have one"
+          value={formData.referralCode}
+          error={errors.referralCode}
+          onChange={(value) => handleInputChange('referralCode', value)}
+        />
 
         {/* Button Group */}
         <div className="flex gap-3 mt-8">
