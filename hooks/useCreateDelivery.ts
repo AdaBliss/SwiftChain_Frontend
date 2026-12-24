@@ -19,9 +19,7 @@ export const createDeliverySchema = z.object({
     .string()
     .min(5, 'Destination address is required')
     .max(250, 'Destination address must be under 250 characters'),
-  packageSize: z.enum(['small', 'medium', 'large'], {
-    errorMap: () => ({ message: 'Please select a package size' }),
-  }),
+  packageSize: z.enum(['small', 'medium', 'large'], { message: 'Please select a package size' }),
   description: z
     .string()
     .min(10, 'Package description is required')
