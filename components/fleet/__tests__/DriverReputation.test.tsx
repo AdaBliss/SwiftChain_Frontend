@@ -7,6 +7,13 @@ import { useDriverReputation } from '@/hooks/useDriverReputation';
 jest.mock('@/hooks/useDriverReputation', () => ({ useDriverReputation: jest.fn() }));
 const mockedUseDriverReputation = useDriverReputation as jest.Mock;
 
+// The info modal embeds the rating chart; it is covered in RatingDistributionChart.test.tsx.
+jest.mock('../RatingDistributionChart', () => ({
+  RatingDistributionChart: ({ driverId }: { driverId: string }) => (
+    <div data-testid="rating-chart">{driverId}</div>
+  ),
+}));
+
 describe('DriverReputation', () => {
   afterEach(() => {
     jest.clearAllMocks();
@@ -112,4 +119,20 @@ it('closes the explanation with Escape and restores focus to its trigger', async
   await userEvent.keyboard('{Escape}');
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   await waitFor(() => expect(trigger).toHaveFocus());
+});
+
+describe('DriverReputation rating distribution', () => {
+  beforeEach(() => {
+    mockedUseDriverReputation.mockReturnValue({ onChainScore: null, isLoading: false, error: null });
+  });
+
+  it('does not render the chart until the info modal is opened', async () => {
+    const user = userEvent.setup();
+    render(<DriverReputation driverId="driver-7" standardRating={4.5} />);
+
+    expect(screen.queryByTestId('rating-chart')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'More information about reputation scores' }));
+    expect(screen.getByTestId('rating-chart')).toHaveTextContent('driver-7');
+  });
 });
