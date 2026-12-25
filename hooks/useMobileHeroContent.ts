@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { mobileHeroService } from '@/services/mobileHeroService';
-import type { MobileHeroContent } from '@/types/mobileHero';
+import type { MobileHeroContent, MobileHeroSlide } from '@/types/mobileHero';
 
 interface UseMobileHeroContentResult {
   content: MobileHeroContent | null;
+  slides: MobileHeroSlide[];
   isLoading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
@@ -12,7 +13,7 @@ interface UseMobileHeroContentResult {
 
 /**
  * useMobileHeroContent — single source for the mobile hero's network
- * badge, headline and CTAs.
+ * badge, headline, CTAs and carousel slides.
  *
  * Components consume this hook; they never call mobileHeroService
  * directly. Aborts in-flight requests on unmount or refetch to avoid
@@ -20,6 +21,7 @@ interface UseMobileHeroContentResult {
  */
 export function useMobileHeroContent(): UseMobileHeroContentResult {
   const [content, setContent] = useState<MobileHeroContent | null>(null);
+  const [slides, setSlides] = useState<MobileHeroSlide[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState<number>(0);
@@ -32,7 +34,8 @@ export function useMobileHeroContent(): UseMobileHeroContentResult {
       .getContent(controller.signal)
       .then((data) => {
         if (cancelled) return;
-        setContent(data);
+        setContent(data.content);
+        setSlides(data.slides);
         setError(null);
       })
       .catch((err: unknown) => {
@@ -62,6 +65,7 @@ export function useMobileHeroContent(): UseMobileHeroContentResult {
 
   return {
     content,
+    slides,
     isLoading,
     error,
     refetch,
