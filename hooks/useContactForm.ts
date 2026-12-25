@@ -92,9 +92,11 @@ export function useContactForm(): UseContactFormReturn {
     mode: 'onSubmit',
   });
 
+  const { clearErrors } = form;
+
   useEffect(() => {
-    form.clearErrors();
-  }, [form.clearErrors, locale]);
+    clearErrors();
+  }, [clearErrors, locale]);
 
   const handleAttachmentChange = useCallback((file: File | null) => {
     setAttachmentError(null);

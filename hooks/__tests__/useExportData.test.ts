@@ -80,4 +80,62 @@ describe('useExportData', () => {
 
     expect(result.current.error).toBeNull();
   });
+
+  it('resolves true on success and false on failure', async () => {
+    (exportDataService.exportUserData as jest.Mock).mockResolvedValueOnce({
+      success: true,
+      data: { user: {}, deliveries: [], transactions: [], disputes: [] },
+    });
+    (exportDataService.generateAndDownloadJSON as jest.Mock).mockImplementation(() => {});
+    const { result } = renderHook(() => useExportData());
+
+    let ok: boolean | undefined;
+    await act(async () => {
+      ok = await result.current.exportAndDownload();
+    });
+    expect(ok).toBe(true);
+
+    (exportDataService.exportUserData as jest.Mock).mockResolvedValueOnce({
+      success: false,
+      message: 'nope',
+    });
+    await act(async () => {
+      ok = await result.current.exportAndDownload();
+    });
+    expect(ok).toBe(false);
+  });
+
+  it('ignores a second request while one is in flight', async () => {
+    let release: (_value: unknown) => void = () => {};
+    (exportDataService.exportUserData as jest.Mock).mockReturnValue(
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+    );
+    (exportDataService.generateAndDownloadJSON as jest.Mock).mockImplementation(() => {});
+    const { result } = renderHook(() => useExportData());
+
+    let first: Promise<boolean> = Promise.resolve(false);
+    let second: boolean | undefined;
+    await act(async () => {
+      first = result.current.exportAndDownload();
+      second = await result.current.exportAndDownload();
+    });
+
+    expect(second).toBe(false);
+    expect(exportDataService.exportUserData).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      release({ success: true, data: { user: {}, deliveries: [], transactions: [], disputes: [] } });
+      await first;
+    });
+    expect(exportDataService.generateAndDownloadJSON).toHaveBeenCalledTimes(1);
+
+    // Once finished, a new export is allowed again.
+    (exportDataService.exportUserData as jest.Mock).mockResolvedValue({ success: false, message: 'x' });
+    await act(async () => {
+      await result.current.exportAndDownload();
+    });
+    expect(exportDataService.exportUserData).toHaveBeenCalledTimes(2);
+  });
 });

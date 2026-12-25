@@ -24,3 +24,21 @@ export interface ReputationReviewsResponse {
   averageRating: number;
   totalCount: number;
 }
+
+export type StarRating = 1 | 2 | 3 | 4 | 5;
+
+export interface RatingDistributionBucket {
+  stars: StarRating;
+  count: number;
+}
+
+export interface DriverRatingDistribution {
+  /** One bucket per star value, 1 through 5. Missing categories count as 0. */
+  buckets: RatingDistributionBucket[];
+  /** Number of valid ratings that were counted. */
+  totalCount: number;
+  /** Average rating, or null when the driver has no ratings. */
+  averageRating: number | null;
+  /** True when the backend reports more reviews than it returned. */
+  isPartial: boolean;
+}

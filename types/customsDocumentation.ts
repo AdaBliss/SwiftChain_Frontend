@@ -86,3 +86,35 @@ export const CUSTOMS_DOC_TYPES: CustomsDocType[] = [
   'certificate_of_origin',
   'customs_declaration',
 ];
+
+/** An HS code suggested by the backend for a shipment route. */
+export interface HsCodeSuggestion {
+  code: string;
+  description: string;
+}
+
+/** Customs declaration fields that can be pre-filled from a route suggestion. */
+export const CUSTOMS_AUTOFILL_FIELDS = [
+  'hsCode',
+  'goodsDescription',
+  'countryOfOrigin',
+] as const;
+
+export type CustomsAutoFillField = (typeof CUSTOMS_AUTOFILL_FIELDS)[number];
+
+export type CustomsFieldValues = Record<CustomsAutoFillField, string>;
+
+/** Normalized customs suggestion for an origin and destination. */
+export interface CustomsSuggestion {
+  hsCodes: HsCodeSuggestion[];
+  fields: Partial<CustomsFieldValues>;
+}
+
+export interface CustomsSuggestionResponse {
+  success: boolean;
+  message: string;
+  data: {
+    hsCodes?: unknown;
+    fields?: unknown;
+  } | null;
+}

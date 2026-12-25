@@ -10,7 +10,9 @@
     "lint": "eslint . --max-warnings 0",
     "lint:names": "node tooling/check-naming.mjs",
     "type-check": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "cy:open": "cypress open --e2e",
+    "cy:run": "cypress run --e2e"
   },
   "engines": {
     "node": ">=20.9.0",
@@ -36,7 +38,7 @@
     "framer-motion": "^15.0.3",
     "jsqr": "1.4.0",
     "leaflet": "^1.9.4",
-    "leaflet.markercluster": "^2.0.0",
+    "leaflet.markercluster": "^1.5.3",
     "lodash.debounce": "^4.0.8",
     "lucide-react": "^1.94.0",
     "next": "16.5.3",
@@ -64,7 +66,7 @@
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.15",
     "@types/jest": "^30.0.0",
-    "@types/leaflet": "^1.9.22",
+    "@types/leaflet": "^1.9.23",
     "@types/leaflet.markercluster": "^1.5.6",
     "@types/lodash.debounce": "^4.0.9",
     "@types/node": "^20.0.0",
@@ -72,6 +74,7 @@
     "@types/prismjs": "^1.26.6",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "cypress": "16.7.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "jest": "^30.5.2",

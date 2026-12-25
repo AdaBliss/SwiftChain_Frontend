@@ -11,6 +11,8 @@ export interface RegistrationData {
   phone: string;
   businessName?: string;
   businessRegistration?: string;
+  /** Optional. Only sent when the user entered a code; the backend validates it. */
+  referralCode?: string;
   licenseNumber?: string;
   licenseExpiry?: string;
   vehicleType?: string;
@@ -35,7 +37,37 @@ export interface ApiResponse<T> {
  * registrationService — responsible for all registration-related API communication.
  * Follows the Strict Layered Architecture: Component -> Hook -> Service.
  */
+const REFERRAL_ERROR_STATUSES = new Set([400, 404, 409, 410, 422]);
+
 export const registrationService = {
+  /**
+   * Returns the backend's referral-code rejection message, or null when the
+   * error is unrelated to the referral code (network failure, server error,
+   * other field validation). The backend stays authoritative: this only
+   * classifies what it responded with.
+   */
+  getReferralError(caught: unknown): string | null {
+    const error = toApiError(caught);
+    const status = error.response?.status ?? error.status;
+    if (status === undefined || !REFERRAL_ERROR_STATUSES.has(status)) {
+      return null;
+    }
+
+    const data = error.response?.data;
+    const fieldErrors = data?.errors as Record<string, unknown> | undefined;
+    const fieldMessage = fieldErrors?.referralCode;
+    if (typeof fieldMessage === 'string' && fieldMessage) return fieldMessage;
+    if (Array.isArray(fieldMessage) && typeof fieldMessage[0] === 'string') {
+      return fieldMessage[0];
+    }
+
+    const message = data?.message || data?.error;
+    if (typeof message === 'string' && /referral/i.test(message)) {
+      return message;
+    }
+    return null;
+  },
+
   /**
    * Register a new user
    * @param data - Registration data including role, personal details, and optional driver details
