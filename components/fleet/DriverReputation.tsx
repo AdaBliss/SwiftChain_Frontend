@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react';
 import { StarIcon, ShieldCheckIcon, InformationCircleIcon, XMarkIcon } from '@heroicons/react/24/solid';
 import { useDriverReputation } from '@/hooks/useDriverReputation';
+import { RatingDistributionChart } from './RatingDistributionChart';
 
-function ReputationModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+function ReputationModal({ open, onClose, driverId }: { open: boolean; onClose: () => void; driverId: string }) {
   return (
     <Dialog open={open} onClose={onClose} className="relative z-50">
       <div className="fixed inset-0 bg-black/50" aria-hidden="true" />
@@ -19,6 +20,10 @@ function ReputationModal({ open, onClose }: { open: boolean; onClose: () => void
             </button>
           </div>
           <div className="mt-4 space-y-4 text-sm leading-6 text-gray-600 dark:text-gray-300">
+            <div>
+              <h4 className="mb-2 font-semibold text-gray-900 dark:text-white">Rating Distribution</h4>
+              <RatingDistributionChart driverId={driverId} enabled={open} />
+            </div>
             <div>
               <h4 className="font-semibold text-gray-900 dark:text-white">Standard Platform Rating</h4>
               <p>Customers provide this star rating after deliveries. It reflects their feedback on the service.</p>
@@ -73,7 +78,7 @@ export function DriverReputation({ driverId, standardRating }: DriverReputationP
           <button type="button" onClick={refetch} aria-label="Retry on-chain reputation" className="rounded text-blue-700 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-300">Retry</button>
         </div>
       ) : null}
-      <ReputationModal open={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <ReputationModal open={isModalOpen} onClose={() => setIsModalOpen(false)} driverId={driverId} />
     </div>
   );
 }
